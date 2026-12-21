@@ -306,7 +306,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     $('barfill').style.width=(done/Q.length*100)+'%';
   }
 
-  $('nextBtn').onclick=function(){ if(idx<pool.length-1){ idx++; render(); } else { exitMenu(); } };
+  $('nextBtn').onclick=function(){ if(idx<pool.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitMenu(); } };
   $('prevBtn').onclick=function(){ if(idx>0){ idx--; render(); } };
   $('exitBtn').onclick=exitMenu;
   function exitMenu(){ $('quizCard').style.display='none'; $('foot').style.display='none'; $('setup').style.display=''; buildModes(); refreshStats(); }
