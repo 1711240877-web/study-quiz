@@ -1,0 +1,606 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>英语专项练习 1-5 · 刷题</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#eef2f7;color:#1c2230}
+.wrap{max-width:720px;margin:0 auto;padding:16px 14px 100px}
+h1{font-size:19px;margin:6px 0 2px}
+.sub{color:#6b7688;font-size:12px;margin-bottom:14px}
+.card{background:#fff;border-radius:16px;padding:16px;box-shadow:0 2px 14px rgba(20,40,80,.07);margin-bottom:14px}
+.btn{display:inline-block;border:none;border-radius:10px;padding:11px 16px;font-size:14px;font-weight:600;background:#2563eb;color:#fff;cursor:pointer}
+.btn.sec{background:#e6edf8;color:#2563eb}
+.btn.gray{background:#edf0f5;color:#5b6675}
+.btn:active{transform:scale(.98)}
+.modes{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.mode{padding:14px 12px;border-radius:12px;background:#f4f7fc;border:1px solid #e2e8f4;cursor:pointer}
+.mode b{display:block;font-size:14px}
+.mode span{font-size:11px;color:#7b8798}
+.mode.on{background:#e8f0ff;border-color:#2563eb}
+.mode.wrongmode{border-color:#f0b4b4;background:#fff5f5}
+.bar{height:6px;background:#e3e9f2;border-radius:4px;overflow:hidden;margin-top:10px}
+.bar>i{display:block;height:100%;background:#2563eb;transition:.2s}
+.stats{display:flex;gap:14px;font-size:12px;color:#64718a;margin-top:8px}
+.stats b{color:#1c2230}
+.qhead{display:flex;justify-content:space-between;align-items:center;font-size:12px;color:#7b8798}
+.tag{background:#eef3fd;color:#2563eb;border-radius:6px;padding:2px 7px;font-size:11px;margin-right:6px}
+.stem{font-size:17px;line-height:1.65;margin:12px 0 6px;word-break:break-word}
+.hint{font-size:13px;color:#5c6879;background:#f6f8fc;border-left:3px solid #b9cdf5;padding:8px 10px;border-radius:6px;margin:8px 0}
+textarea{width:100%;min-height:90px;border:1.5px solid #d3dcea;border-radius:10px;padding:10px 12px;font-size:16px;line-height:1.5;resize:vertical;font-family:inherit;outline:none}
+textarea:focus{border-color:#2563eb}
+.row{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
+.ansbox{margin-top:12px;padding:12px;border-radius:10px;font-size:14px;line-height:1.6}
+.ansbox.ok{background:#eefaf1;border:1px solid #bfe8cb}
+.ansbox.no{background:#fff4f4;border:1px solid #f4c7c7}
+.ansbox.info{background:#f4f7fc;border:1px solid #dbe4f3}
+.ansbox .k{color:#6b7688;font-size:12px}
+.ansbox .v{font-weight:600;font-size:15px;margin:2px 0 8px;word-break:break-word}
+.selfeval{display:flex;gap:8px;margin-top:8px;flex-wrap:wrap}
+.pill{font-size:12px;padding:6px 10px;border-radius:20px;background:#fff;border:1px solid #cfd9e8;cursor:pointer}
+.foot{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e3e9f2;padding:10px 14px calc(10px + env(safe-area-inset-bottom));display:flex;gap:8px;max-width:720px;margin:0 auto}
+.foot .btn{flex:1;text-align:center}
+.small{font-size:11px;color:#8d99aa;text-align:center;margin-top:6px}
+.link{color:#2563eb;text-decoration:underline;font-size:12px;cursor:pointer}
+ul.opts{margin:6px 0 0;padding-left:18px;font-size:13px;color:#5c6879}
+ul.opts li{margin:2px 0}
+ul.opts li.rightopt{color:#12a150;font-weight:700}
+.judge{font-size:16px;font-weight:700}
+.judge.ok{color:#12a150}
+.judge.mid{color:#b27a00}
+.judge.no{color:#d64545}
+.optbtn{display:block;width:100%;text-align:left;background:#f5f8fd;border:1.5px solid #dde6f5;border-radius:12px;padding:13px 14px;font-size:15px;color:#1c2230;margin-bottom:9px;cursor:pointer;line-height:1.45}
+.optbtn b{color:#2b6fd6;margin-right:8px}
+.optbtn.right{background:#e9faf0;border-color:#3fbf7f;color:#0c6b3f}
+.optbtn.right b{color:#0c6b3f}
+.optbtn.wrong{background:#fdeeee;border-color:#e07a7a;color:#a32626}
+.optbtn.wrong b{color:#a32626}
+.optbtn.dim{opacity:.55}
+.gloss{display:inline-block;font-weight:500;font-size:13px;color:#4a5a72;background:#eef3fa;border-radius:6px;padding:1px 8px;margin-left:8px;vertical-align:middle}
+.shead{font-weight:700;font-size:14px;margin:14px 0 6px;padding-top:10px;border-top:1px solid #e5ebf3}
+.srow{display:flex;gap:8px;padding:9px 0;border-bottom:1px dashed #e6ecf4}
+.sno{flex:0 0 28px;color:#8d99aa;font-size:12px;padding-top:2px}
+.sbody{flex:1;min-width:0}
+.sstem{font-size:13px;color:#3c4657;line-height:1.45}
+.sans{font-weight:700;color:#12a150;font-size:14px;margin-top:2px}
+.szh{font-size:12px;color:#8792a3;margin-top:1px}
+
+.ansbox .exp{margin-top:8px;padding-top:8px;border-top:1px dashed #cfd9e8;color:#33415a;font-size:13.5px;line-height:1.65}
+.sexp{font-size:12.5px;color:#3d4a5e;line-height:1.6;margin-top:3px;background:#f6f9fd;border-radius:6px;padding:5px 8px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>大学英语I · 专项练习 1–5 刷题</h1>
+  <div class="sub" id="subline">学习通原题 · 词汇单选 80 题 + 翻译 30 题</div>
+
+  <div class="card" id="setup">
+    <div style="font-size:13px;font-weight:600;margin-bottom:10px">选择题型</div>
+    <div class="modes">
+      <div class="mode" data-set="all"><b>混合练习</b><span>词汇 + 翻译 共110题</span></div>
+      <div class="mode" data-set="vocab"><b>词汇单选</b><span>专项练习1–4 · 80题</span></div>
+      <div class="mode" data-set="trans"><b>翻译（中译英）</b><span>专项练习5 · 中译英</span></div>
+      <div class="mode" data-set="trans2"><b>翻译（英译中）</b><span>专项练习5 · 英译中</span></div>
+      <div class="mode" data-set="s1"><b>练习1</b><span>词汇 20题</span></div>
+      <div class="mode" data-set="s2"><b>练习2</b><span>词汇 20题</span></div>
+      <div class="mode" data-set="s3"><b>练习3</b><span>词汇 20题</span></div>
+      <div class="mode" data-set="s4"><b>练习4</b><span>词汇 20题</span></div>
+      <div class="mode" data-set="s5"><b>练习5</b><span>翻译 30题</span></div>
+      <div class="mode wrongmode" data-set="wrong"><b>错题重练</b><span id="wrongcount">0 题</span></div>
+    </div>
+    <div class="bar"><i id="barfill" style="width:0%"></i></div>
+    <div class="stats"><span>总进度 <b id="stProg">0/0</b></span><span>正确率 <b id="stAcc">—</b></span><span>错题 <b id="stWrong">0</b></span></div>
+    <div style="margin-top:12px"><span class="link" id="sheetBtn">📖 答案速查表（全部110题）</span> &nbsp;|&nbsp; <span class="link" id="resetBtn">清空全部记录</span></div>
+  </div>
+
+  <div class="card" id="sheetCard" style="display:none">
+    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+      <b style="font-size:15px">答案速查表</b>
+      <span class="btn sec" id="sheetBack" style="padding:6px 12px">返回</span>
+    </div>
+    <div id="sheetBody"></div>
+  </div>
+
+  <div class="card" id="quizCard" style="display:none">
+    <div class="qhead"><div><span class="tag" id="qtype">词汇</span><span id="qsrc">练习1 · 第1题</span></div><div id="qidx">1 / 20</div></div>
+    <div class="stem" id="stem"></div>
+    <div class="hint" id="hint"></div>
+    <div id="options"></div>
+    <textarea id="input" placeholder="在这里输入你的答案…" autocomplete="off" autocapitalize="off" spellcheck="false"></textarea>
+    <div class="row">
+      <button class="btn" id="submitBtn">提交答案（Enter）</button>
+      <button class="btn sec" id="peekBtn">看选项提示</button>
+      <button class="btn gray" id="skipBtn">跳过</button>
+    </div>
+    <div id="result"></div>
+  </div>
+  <div class="small">数据取自学习通《大学英语I》专项练习1–5 原题</div>
+</div>
+<div class="foot" id="foot" style="display:none">
+  <button class="btn gray" id="prevBtn">上一题</button>
+  <button class="btn" id="nextBtn">下一题</button>
+  <button class="btn sec" id="exitBtn">返回菜单</button>
+</div>
+<script>
+// 大学英语I 专项练习1-4 词汇填空 + 专项练习5 翻译（学习通原题）
+window.QUIZ_DATA = {
+vocab: [
+{n:1,src:1,en:"It has not yet ____ settled.",zh:"这件事还没最终定下来。",a:"definitely",o:["definitely","directly","differently","deeply"]},
+{n:2,src:1,en:"He laid the ____ of the science of bacteriology.",zh:"他奠定了细菌学的基础。",a:"foundation",o:["foundation","formation","instruction","function"]},
+{n:3,src:1,en:"A good teacher can ____ his/her students to work harder.",zh:"好老师能激励学生更努力学习。",a:"motivate",o:["mention","monitor","memorize","motivate"]},
+{n:4,src:1,en:"Susan is an ____ person. We never know what she will do next.",zh:"苏珊是个冲动的人，我们永远不知道她下一步会做什么。",a:"impulsive",o:["independent","important","impulsive","impressive"]},
+{n:5,src:1,en:"The sociologist studies the complex way in which people ____ with each other at parties.",zh:"这位社会学家研究人们在聚会上相互交往的复杂方式。",a:"interact",o:["influence","interact","interrupt","introduce"]},
+{n:6,src:1,en:"You should ____ yourself with the knowledge you can acquire.",zh:"你应该用能学到的知识武装自己。",a:"equip",o:["escape","equal","equip","establish"]},
+{n:7,src:1,en:"Schools must meet the ____ of new technology.",zh:"学校必须迎接新技术的挑战。",a:"challenge",o:["change","character","challenge","chance"]},
+{n:8,src:1,en:"A sentimental woman tends to be ____.",zh:"多愁善感的女人往往容易动感情。",a:"emotional",o:["practical","sensible","emotional","rational"]},
+{n:9,src:1,en:"Traveling is full of ____. All you need is being brave.",zh:"旅行充满冒险，你只需要勇敢。",a:"adventure",o:["achievement","advertisement","advantage","adventure"]},
+{n:10,src:1,en:"If someone is extremely furious, we can tell him/her to ____.",zh:"如果有人暴怒，我们可以劝他冷静下来。",a:"chill out",o:["call out","carry on","chill out","cheer up"]},
+{n:11,src:1,en:"Young people need to be given the ____ to make a difference in the world.",zh:"应该给年轻人改变世界的机会。",a:"opportunity",o:["operation","organization","opinion","opportunity"]},
+{n:12,src:1,en:"To make random investigation is to choose the sample ____.",zh:"随机调查就是不加任何特定计划或模式地抽取样本。",a:"without any particular plan or pattern",o:["without any particular plan or pattern","with assistance","on purpose","according to personal preference"]},
+{n:13,src:1,en:"Astronauts want to ____ the other planet that is suitable for human's living.",zh:"宇航员想探索另一颗适合人类居住的行星。",a:"explore",o:["expand","explore","expose","explode"]},
+{n:14,src:1,en:"To ____ into work means to undertake or start on work with great enthusiasm.",zh:"“一头扎进工作”意味着满怀热情地投入工作。",a:"dive",o:["dive","drive","walk","arrive"]},
+{n:15,src:1,en:"The stars in the universe are ____.",zh:"宇宙中的星星数不胜数。",a:"innumerable",o:["comfortable","innumerable","considerable","countable"]},
+{n:16,src:1,en:"He said that he would definitely pass the exam but ____.",zh:"他说他肯定能通过考试，但结果失败了。",a:"failed",o:["succeed","achieve the goal","failed","make it"]},
+{n:17,src:1,en:"The strength of doing physical exercise is ____.",zh:"体育锻炼的好处是保持健康。",a:"keeping fit",o:["keeping fit","getting tired and exhausted","reducing unnecessary pressure","eating balanced diet"]},
+{n:18,src:1,en:"A business man is always interested in gaining financial ____ from something.",zh:"商人总对从某事中获取经济利润感兴趣。",a:"profit",o:["prophet","profit","deficit","benefit"]},
+{n:19,src:1,en:"The new smartphone is going to be released which is ____ to people next week.",zh:"新款智能手机即将发售，下周人们就能买到了。",a:"available",o:["replaced","suitable","affordable","available"]},
+{n:20,src:1,en:"A ____ phase of one's life is extremely successful and likely to be remembered for a long time.",zh:"人生中光辉的阶段极其成功，往往令人久久难忘。",a:"glorious",o:["curious","shameful","nervous","glorious"]}
+]
+,
+trans: []
+};
+window.QUIZ_DATA.vocab.push(
+{n:21,src:2,en:"An ____ means anything that makes it difficult for you to do something.",zh:"障碍是指任何使你做某事变得困难的东西。",a:"obstacle",o:["obstacle","option","objective","occasion"]},
+{n:22,src:2,en:"I must ____ him to the need to solve the problem.",zh:"我必须提醒他注意解决问题的必要性。",a:"alert",o:["avoid","alert","attract","attend"]},
+{n:23,src:2,en:"A licensed clinical social worker means a social worker who ____.",zh:"持证临床社工是指获得政府或主管部门许可在诊所工作的社工。",a:"has official permission from the government or from the authorities to work in a clinic",o:["has graduated from a university with a diploma","has official permission to sell alcoholic drinks","has official permission from the government or from the authorities to work in a clinic","has received professional training in a medical school"]},
+{n:24,src:2,en:"A smartphone addict tends to be ____.",zh:"手机成瘾者往往依赖设备。",a:"dependent on the device",o:["interested in traditional communication methods","more involved in the real-life connections","connected with what really matters in the real life","dependent on the device"]},
+{n:25,src:2,en:"To ____ is to make someone decide to do something.",zh:"prompt 的意思是促使某人决定做某事。",a:"prompt",o:["promise","protect","prompt","promote"]},
+{n:26,src:2,en:"I pray that you will have pity on my ____.",zh:"我祈祷你能怜悯我的痛苦。",a:"distress",o:["desire","distinct","distress","distance"]},
+{n:27,src:2,en:"Real-life connections to other human beings make us feel nourished and grounded as human beings. The word nourished means ____.",zh:"现实中与他人的联结让我们感到被滋养、被支持。",a:"being allowed or encouraged to grow, feeling loved and supported.",o:["being treated with medical care when becoming sick","being allowed or encouraged to grow, feeling loved and supported.","being provided with adequate nourishment","being provided with the food that is necessary for life growth and good health"]},
+{n:28,src:2,en:"They needed good food to ____ their bodies.",zh:"他们需要好的食物来滋养身体。",a:"nourish",o:["replace","nourish","notice","reduce"]},
+{n:29,src:2,en:"A ____ is a person who travels into a city to work each day, usually from quite far away.",zh:"通勤者是指每天从较远处进城里上班的人。",a:"commuter",o:["competitor","passenger","commuter","customer"]},
+{n:30,src:2,en:"They tried to ____ him in conversation.",zh:"他们试图让他参与谈话。",a:"engage",o:["exchange","engage","encourage","enlarge"]},
+{n:31,src:2,en:"His curiosity ____ him to ask questions.",zh:"他的好奇心促使他提问。",a:"prompted",o:["promoted","prompted","protected","prevented"]},
+{n:32,src:2,en:"We ____ a number of difficulties in the first week.",zh:"第一周我们遇到了不少困难。",a:"encountered",o:["exchanged","encountered","encouraged","expanded"]},
+{n:33,src:2,en:"____ means an abnormally strong craving.",zh:"addiction 意为异常强烈的渴求（上瘾）。",a:"Addiction",o:["Attention","Addiction","Addition","Admission"]},
+{n:34,src:2,en:"A distraction means ____.",zh:"使人分心的事物是指让你无法专注于正在做的事的东西。",a:"a thing that takes your attention away from what you are doing or thinking about",o:["an event that results in a displacement","a situation that causes a serious improvement","an act or a process of separating","a thing that takes your attention away from what you are doing or thinking about"]},
+{n:35,src:2,en:"His rudeness was ____, not accidental.",zh:"他的无礼是有意的，不是偶然的。",a:"conscious",o:["cautious","curious","conscious","constant"]},
+{n:36,src:2,en:"He is now fighting his ____ to alcohol.",zh:"他正在与酒瘾作斗争。",a:"addiction",o:["addiction","addition","attention","admission"]},
+{n:37,src:2,en:"Reducing levels of carbon dioxide in the atmosphere is of ____ importance.",zh:"降低大气中二氧化碳含量至关重要。",a:"critical",o:["critical","convenient","cultural","creative"]},
+{n:38,src:2,en:"____ is a state of extreme sorrow, suffering or pain.",zh:"distress 是极度悲伤、痛苦或疼痛的状态。",a:"Distress",o:["Disturbance","Distance","Disaster","Distress"]},
+{n:39,src:2,en:"An adolescent is ____.",zh:"青少年是指正在从儿童成长为成人的年轻人。",a:"a young person who is developing from a child into an adult",o:["a person in his 20s","a person who has just started working","a young person who is developing from a child into an adult","an adult"]},
+{n:40,src:2,en:"Mechanics discovered problems with the plane's ____ system.",zh:"机械师发现飞机的导航系统有问题。",a:"navigation",o:["communication","motivation","navigation","transportation"]}
+);
+window.QUIZ_DATA.vocab.push(
+{n:41,src:3,en:"Police have already ____ 10 murder suspects.",zh:"警方已辨认出10名谋杀嫌疑人。",a:"identified",o:["woven","identified","obliged","accompanied"]},
+{n:42,src:3,en:"Regular visits from a social worker can be of immense value to ____.",zh:"社工的定期探访对独居老人非常有价值。",a:"old people living alone",o:["healthy children","old people living alone","busy office workers","young people"]},
+{n:43,src:3,en:"Please give us plenty of notice if you have to cancel a(n) ____.",zh:"如果要取消预约，请提前充分通知我们。",a:"appointment",o:["disappointment","punishment","environment","appointment"]},
+{n:44,src:3,en:"She was blossoming like the flowers nourished ____ by her care.",zh:"她像被她的关怀温柔滋养的花朵一样绽放。",a:"tenderly",o:["faithfully","thoroughly","selfishly","tenderly"]},
+{n:45,src:3,en:"He ____ to having a secret admiration for his opponent.",zh:"他承认自己暗地里钦佩对手。",a:"confessed",o:["recalled","confessed","concealed","complained"]},
+{n:46,src:3,en:"He had served the family ____ for 40 years.",zh:"他忠实地为这个家庭服务了40年。",a:"faithfully",o:["roughly","faithfully","tenderly","reluctantly"]},
+{n:47,src:3,en:"Nicholas frankly admitted that the report being questioned was ____.",zh:"尼古拉斯坦率承认被质疑的那份报告纯属一派谎言。",a:"a pack of lies",o:["appealing","well-written","quite accurate","a pack of lies"]},
+{n:48,src:3,en:"We used to cut up ____ blankets to make sleeping bags for the children.",zh:"我们过去常把破旧的毯子剪开给孩子们做睡袋。",a:"worn",o:["worn","faithful","delicate","tender"]},
+{n:49,src:3,en:"If you renew an activity, you ____ it again.",zh:"如果你重新开始一项活动，就是再次开始它。",a:"begin",o:["stop","begin","replace","postpone"]},
+{n:50,src:3,en:"Recovery can't be ____ unless more jobs are created.",zh:"除非创造更多就业岗位，否则复苏难以持续。",a:"sustained",o:["prevented","sustained","hindered","avoided"]},
+{n:51,src:3,en:"She almost ____ to death in the thick fumes.",zh:"她在浓烟中几乎窒息而死。",a:"choked",o:["froze","drowned","starved","choked"]},
+{n:52,src:3,en:"He ____ my remark and carried on working.",zh:"他无视我的话，继续工作。",a:"ignored",o:["threw away","repeated","made","ignored"]},
+{n:53,src:3,en:"She ____ a cute rabbit on the sweater as a gift for her daughter.",zh:"她在毛衣上织了一只可爱的兔子，作为给女儿的礼物。",a:"weaves",o:["splits","wears","weaves","ties"]},
+{n:54,src:3,en:"If you want something that is not on the menu, the staff are happy to ____.",zh:"如果你想要菜单上没有的东西，店员乐意效劳。",a:"oblige",o:["identify","accompany","oblige","weave"]},
+{n:55,src:3,en:"Her wrists and ankles were slim and ____.",zh:"她的手腕和脚踝纤细而娇嫩。",a:"delicate",o:["subtle","weak","delicate","slender"]},
+{n:56,src:3,en:"The war has ____ the nation in two separate countries.",zh:"战争把这个国家分裂成两个国家。",a:"split",o:["split","identified","woven","accompanied"]},
+{n:57,src:3,en:"Children under 14 coming inside the park must be ____ by an adult.",zh:"14岁以下儿童进园必须由成年人陪同。",a:"accompanied",o:["accompanied","identified","split","obliged"]},
+{n:58,src:3,en:"The judge ____ that Miller had no previous criminal record.",zh:"法官指出，米勒没有前科。",a:"noted",o:["noted","predicted","refused","denoted"]},
+{n:59,src:3,en:"When someone recites a poem or other piece of writing, they say it ____ after they have learned it.",zh:"背诵诗歌或文章，就是学会之后出声地念出来。",a:"aloud",o:["aloud","emotionally","slowly","silently"]},
+{n:60,src:3,en:"She was knitting a cloth with gold and silver ____.",zh:"她在用金银线织一块布。",a:"thread",o:["split","thread","weave","oblige"]}
+);
+window.QUIZ_DATA.vocab.push(
+{n:61,src:4,en:"He would not ____ what decisions had been reached.",zh:"他不愿透露达成了什么决定。",a:"reveal",o:["recover","refresh","register","reveal"]},
+{n:62,src:4,en:"____ means the act of controlling or limiting something because it is necessary or sensible to do so.",zh:"restraint 指因必要或明智而控制、限制某事的行為。",a:"Restraint",o:["Recycling","Revision","Restraint","Reservation"]},
+{n:63,src:4,en:"They would ____ if food was difficult to find.",zh:"如果食物难以找到，他们就会挨饿。",a:"starve",o:["stare","starve","steer","stick"]},
+{n:64,src:4,en:"Our plans need to be ____ enough to cater for the needs of everyone.",zh:"我们的计划需要足够灵活，以满足每个人的需要。",a:"flexible",o:["frequent","fragile","flexible","fortunate"]},
+{n:65,src:4,en:"You need to be more ____ and imaginative to deal with the problem.",zh:"你需要更灵活、更有想象力地处理这个问题。",a:"flexible",o:["flexible","fabulous","favorable","fantastic"]},
+{n:66,src:4,en:"All children should be encouraged to realize their full ____.",zh:"应鼓励所有孩子充分发挥他们的潜力。",a:"potential",o:["professional","practical","potential","promising"]},
+{n:67,src:4,en:"They feel shame and ____ as though it is their fault.",zh:"他们感到羞愧和内疚，好像是他们的错。",a:"guilt",o:["pride","gratitude","confidence","guilt"]},
+{n:68,src:4,en:"He spoke with great ____.",zh:"他满怀激情地讲话。",a:"passion",o:["pressure","passion","position","possession"]},
+{n:69,src:4,en:"I haven't been ____ with the project over the last year.",zh:"过去一年我没有参与这个项目。",a:"associated",o:["advanced","associated","attached","assisted"]},
+{n:70,src:4,en:"The fire was so ____ that the store had to close its doors.",zh:"火灾破坏性太大，商店不得不关门。",a:"damaging",o:["delaying","defeating","damaging","demanding"]},
+{n:71,src:4,en:"Water is ____ to sustain one's life.",zh:"水对维持生命是必不可少的。",a:"essential",o:["occasional","essential","potential","optional"]},
+{n:72,src:4,en:"We need to identify actual and ____ problems.",zh:"我们需要找出实际存在的和潜在的问题。",a:"potential",o:["practical","potential","particular","positive"]},
+{n:73,src:4,en:"Many of the rules are no longer ____ today.",zh:"许多规则今天已不再适用。",a:"applicable",o:["aware","applicable","appropriate","approximate"]},
+{n:74,src:4,en:"____ development of society and environment is closely related to human culture.",zh:"社会与环境的可持续发展与人类文化密切相关。",a:"sustainable",o:["stationary","substantial","sufficient","sustainable"]},
+{n:75,src:4,en:"To ____ means to travel regularly by bus, train, car, etc. between the place of work and one's home.",zh:"commute 指经常乘公交、火车、汽车等往返于工作地和家之间。",a:"commute",o:["communicate","commute","comprise","companion"]},
+{n:76,src:4,en:"We should advocate the ____ use of rainforest resources.",zh:"我们应倡导可持续地利用雨林资源。",a:"sustainable",o:["sustainable","supportive","sufficient","substantial"]},
+{n:77,src:4,en:"To ____ means to describe somebody or something in a particular way, especially unfairly.",zh:"label 指以某种（尤指不公正的）方式描述某人或某事。",a:"label",o:["loyal","label","lapel","leisure"]},
+{n:78,src:4,en:"She felt she had looked at the problem from every ____.",zh:"她觉得已从各个方面考虑了这个问题。",a:"aspect",o:["respect","approach","aspect","expect"]},
+{n:79,src:4,en:"An ____ is a machine that is designed to do a particular thing at home, such as preparing food, heating or cleaning.",zh:"家用电器是指在家庭中做特定事情的机器。",a:"appliance",o:["application","appliance","acquaintance","append"]},
+{n:80,src:4,en:"He threw his arms round her and they ____ passionately.",zh:"他张开双臂抱住她，两人深情拥抱。",a:"embraced",o:["endured","embarrassed","embraced","empowered"]}
+);
+window.QUIZ_DATA.trans.push(
+{n:1,d:"e2c",q:"The only difference between digital addiction and other addictions is that this is a socially forgiven behavior.",a:"电子产品成瘾和别的成瘾的唯一区别：这是一种社会纵容的行为"},
+{n:2,d:"c2e",q:"她发现很难适应办公室生活。",a:"She found it hard to engage with office life."},
+{n:3,d:"c2e",q:"这家餐馆的墙上挂满了获奖照片。",a:"The wall of this restaurant is decorated with pictures showing off their award."},
+{n:4,d:"c2e",q:"猜猜今天我在市场上碰到谁了?",a:"Guess who I bumped into in the market today?"},
+{n:5,d:"c2e",q:"然而像很多后来的专家一样，这位专家也苦于没有预示的能力。",a:"However, like many later experts, this one suffered from an inability to see into the future."},
+{n:6,d:"c2e",q:"时尚编辑们忘情地观看了每样东西。",a:"Fashion editors drooled over every item."},
+{n:7,d:"e2c",q:"Observations like these have prompted a New York psychotherapist to ask “what really matters” in life.",a:"这样的观察促使纽约的一位心理治疗师探讨生活中“什么才是真正重要的”"},
+{n:8,d:"e2c",q:"We’re wired and tired all the time. Even computers reboot, but we’re not doing it.",a:"我们总是在使用电子产品，往往筋疲力尽。即使计算机都要重新启动，我们却没有做到。"},
+{n:9,d:"e2c",q:"In one of his letters he had confessed to her that he often felt fear.",a:"他曾在一封信里对她坦言，他常会感到畏惧"},
+{n:10,d:"e2c",q:"Too many of us have become slaves to the devices that were supposed to free us, giving us more time to experience life and the people we love.",a:"我们中有太多人成为这些设备的奴隶，而它们本应该解放我们，能让我们有更多的时间去体验生活、陪伴我们所爱的人"},
+{n:11,d:"e2c",q:"The friendship you make in college life is the most important aspect. These people will give you strength and be your knights in shining armor all your life.",a:"你在大学里收获的友情是最重要的，这些人会给你力量，是你一生中身穿闪亮盔甲的骑士。"},
+{n:12,d:"c2e",q:"多数植物是靠着根吸收水分来维持生命的。",a:"Most plants are nourished by water drawn up through their roots."},
+{n:13,d:"c2e",q:"他们正在为这个节目试用一名新的主持人。",a:"They’re trying out a new presenter for the show."},
+{n:14,d:"c2e",q:"你必须全神贯注地做你所做的事。",a:"You must give your full attention to what you are doing."},
+{n:15,d:"e2c",q:"This would not be love, but it would be something precious, something perhaps even rarer than love — a friendship for which he had been and must ever be grateful.",a:"尽管这不会是爱情，却是种珍贵的东西，或许比爱情更加弥足珍贵——一份他曾经拥有，且要心存感激的友情"}
+);
+window.QUIZ_DATA.trans.push(
+{n:16,d:"c2e",q:"我总觉得他没把他知道的事全部告诉我们。",a:"I can’t help but think that he knows more than he has told us."},
+{n:17,d:"e2c",q:"Blandford felt as though he were being split in two, so keen was his desire to follow the girl, yet so deep was his longing for the woman whose spirit had truly accompanied and upheld his own.",a:"布兰福德感觉他的心碎成了两半，他多想跟着那女孩啊，然而他又真切地渴望见这个女人，是她的精神一直陪伴他，激励他"},
+{n:18,d:"e2c",q:"You find campus groups or student groups where you can explore your cocurricular skills along with many other students like you.",a:"在大学校园团体和学生社团里，你可以和许多志同道合的同学一起探索课外技能。"},
+{n:19,d:"e2c",q:"Under the immense starred roof, people were walking fast, like threads of color being woven into a gray web.",a:"在巨大的星状屋顶下，人们步伐急促，就像一缕缕的颜色织成了一张灰色的网"},
+{n:20,d:"c2e",q:"她大半辈子的时间都用来照顾别人了。",a:"Most of her life was spent in caring for others."},
+{n:21,d:"e2c",q:"I love the convenience and assistance afforded by the numerous apps on my cellphone, a pocket-size information bank.",a:"我喜欢手机上的各种应用程序所提供的便利和帮助，这就是一个袖珍信息库"},
+{n:22,d:"e2c",q:"Every corner of the college you’d find a peaceful spot full of natural surroundings, whose value you will only realize once you graduate from your campus.",a:"在大学的每一个角落，你会发现一个自然、安静的地方，只有毕业后才会意识到它的价值。"},
+{n:23,d:"e2c",q:"In six minutes he would see the woman who had filled such a special place in his life for the past 13 months, the woman he had never seen yet whose written words had been with him and sustained him unfailingly.",a:"6分钟后，他就要见到那位女士了，在过去的13个月里，她一直在他心中占据着特殊的位置。虽然他们至今素未谋面，但她信中的文字成了他这段岁月里的精神支柱"},
+{n:24,d:"e2c",q:"You learn to sit through a boring lecture; you try to cope up with the surprisingly tough syllabus; and you have the opportunity to learn from some great research minds.",a:"你学会从头到尾坐着听一个无聊的讲座；你尝试应付异常繁重的课程大纲；你有机会向一些厉害的科研大咖学习。"},
+{n:25,d:"c2e",q:"交战各方已经对无条件停火达成了一致意见。",a:"The warring sides have agreed upon an unconditional ceasefire."},
+{n:26,d:"e2c",q:"This golden period better equips you for all the challenges you’ll face in life and creates a strong foundation of knowledge.",a:"这段黄金时期能让你更好地应对未来生活中面临的所有挑战，并（为你）打下坚实的知识基础。"},
+{n:27,d:"c2e",q:"我必须找到丽莎，看看她能不能帮忙照看一下孩子。",a:"I must get hold of Lisa to see if she can babysit."},
+{n:28,d:"c2e",q:"市中心有这样的美景真是出乎意料。",a:"Such beauty was unexpected in the midst of the city."},
+{n:29,d:"c2e",q:"尼克正在潜水采集海洋生物。",a:"Nick is diving into the sea to collect marine organisms."},
+{n:30,d:"c2e",q:"他冒险用一个出道不太久的年轻演员。",a:"He was taking a chance on a relatively new young actor."}
+);
+
+window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitely表示“确定地、最终地”，与not yet搭配自然。directly“直接地”、differently“不同地”、deeply“深深地”均与settle的语义不符。", "v2": "lay the foundation of为固定搭配，意为“奠定……的基础”，与bacteriology的学科语境吻合。formation“形成”、instruction“指导”、function“功能”都不能与lay构成此搭配。", "v3": "motivate sb. to do sth.意为“激励某人做某事”，符合“好老师鼓励学生更努力学习”的句意。mention“提及”、monitor“监控”、memorize“记忆”均不含激励之义。", "v4": "由“永远不知道她下一步做什么”可知此人行为难料，impulsive意为“冲动的”，符合语境。independent“独立的”、important“重要的”、impressive“令人印象深刻的”都与后句解释矛盾。", "v5": "interact with sb.意为“与某人交往、互动”，正是社会学家研究人们在聚会上的相互交往。influence“影响”、interrupt“打断”、introduce“介绍”均不接with表交往。", "v6": "equip oneself with sth.是固定搭配，意为“用……武装自己”，与knowledge搭配恰当。escape“逃避”、equal“等于”、establish“建立”都不能构成equip oneself with的结构。", "v7": "meet the challenge of意为“迎接……的挑战”，是常用搭配，与new technology的语境相符。change“变化”、character“性格”、chance“机会”均不能与meet构成“应对挑战”之意。", "v8": "sentimental意为“多愁善感的”，与emotional“易动感情的”语义相近，构成同义复现。practical“实际的”、sensible“明智的”、rational“理性的”都与sentimental语义相反。", "v9": "后句“只需勇敢”暗示旅行有风险，adventure“冒险”符合句意。achievement“成就”、advertisement“广告”、advantage“优势”与brave所提示的语境无关。", "v10": "chill out意为“冷静下来、放松”，是针对furious（暴怒）的劝解。call out“呼喊”、carry on“继续”、cheer up“使高兴”都不能表示劝人息怒。", "v11": "be given the opportunity to do sth.意为“被给予做某事的机会”，与“改变世界”搭配自然。operation“操作”、organization“组织”、opinion“意见”均不能表示“机会”。", "v12": "random investigation即“随机调查”，指不按特定计划或模式抽样，故填without any particular plan or pattern。on purpose“故意”、according to personal preference“按个人偏好”、with assistance“在协助下”都与“随机”相悖。", "v13": "explore意为“探索”，与the other planet（另一颗行星）搭配，符合宇航员的使命。expand“扩大”、expose“暴露”、explode“爆炸”均不能与planet构成“探索行星”之意。", "v14": "dive into work字面为“一头扎进工作”，引申为满怀热情地投入工作，与题干undertake or start on work with great enthusiasm对应。drive、walk、arrive均无此比喻义。", "v15": " innumerable意为“数不胜数的”，正好对应“星星数不胜数”。comfortable“舒适的”、considerable“相当大的”、countable“可数的”都与句意不符。", "v16": "but 表转折，所填词应与“肯定通过”相反，即“失败了”；failed 与前文 would pass 的过去时态呼应。succeed 意为“成功”，与转折矛盾；achieve the goal 语义重复且搭配不当；make it 意为“做到”，同样不合句意。", "v17": "strength 在此指“长处、好处”，空处需对应“保持健康”，故用动名词 keeping fit 作表语。getting tired 是负面结果；reducing pressure 偏离句意；eating balanced diet 缺少冠词，搭配也不当。", "v18": "financial profit 是固定搭配，意为“经济利润”，与 gain from something 呼应。prophet 意为“先知”，是形近词但词义不同；deficit 意为“赤字”，正好相反；benefit 多指“好处、福利”，不强调赚取的钱财。", "v19": "be available to sb. 意为“某人能够买到、获得”，正对应“下周人们就能买到”。replaced 意为“被替换”；suitable 需接 for；affordable 强调“买得起”，侧重价格，而非上市可购。", "v20": "所填词需与 extremely successful、令人难忘呼应，表褒义“光辉的、辉煌的”，故用 glorious。curious 意为“好奇的”；shameful 意为“可耻的”；nervous 意为“紧张的”，均与句意和感情色彩不符。", "v21": "从句释义为“使你做某事变得困难的东西”，即“障碍”obstacle。option 意为“选择”；objective 意为“目标”；occasion 意为“场合”，都与 obstacle 形近，但词义不合。", "v22": "alert sb. to sth. 是固定搭配，意为“提醒某人注意某事”，正合句意。avoid 意为“避免”，后不接 to do 结构；attract 意为“吸引”；attend 意为“出席、照料”，搭配不合。", "v23": "licensed 意为“获得许可的”，即由政府或主管部门发证允许在诊所工作。有大学文凭不等于有执照；售酒许可与社工无关；医学院培训是教育背景，而非官方许可。", "v24": "addict 意为“成瘾者”，必然“依赖设备”，故填 dependent on the device。其余三项：对传统沟通方式感兴趣、更多参与现实交往、与现实重要之事保持联结，都是成瘾的对立面。", "v25": "释义为“促使某人决定做某事”，对应 prompt。promise 意为“承诺”；protect 意为“保护”；promote 意为“促进、提升”，虽与 prompt 形近，但不表示“促使决定”。", "v26": "have pity on 意为“怜悯”，后面需接表示“痛苦、困境”的 distress，构成“怜悯我的痛苦”。desire 意为“渴望”；distinct 意为“明显的”；distance 意为“距离”，均与“怜悯”不搭配。", "v27": "nourished 在此与 grounded 并列，取比喻义，指“被滋养”，即被允许或鼓励成长、感到被爱与支持。其余选项要么是医学治疗，要么是食物营养的字面义，不符合语境。", "v28": "nourish one's body 意为“滋养身体”，与 good food 语义搭配。replace 意为“替换”；notice 意为“注意”；reduce 意为“减少”，都与“好食物对身体的作用”不符。", "v29": "定义“每天从较远处进城上班的人”正是 commuter“通勤者”。competitor 意为“竞争者”；passenger 意为“乘客”；customer 意为“顾客”，都不符合该定义。", "v30": "engage sb. in conversation 是固定搭配，意为“使某人参与谈话”。exchange 意为“交换”；encourage 意为“鼓励”，后不接 in conversation；enlarge 意为“扩大”，词形相近但词义不同。", "v31": "prompt 意为促使，prompt sb to do sth 是固定搭配，指好奇心促使人提问。promote 表示促进或晋升，不能这样接不定式；protect 表示保护；prevent 表示阻止，通常接 from doing。", "v32": "encounter 意为遭遇、遇到，encounter difficulties 是常见搭配。exchange 表示交换，encourage 表示鼓励，expand 表示扩大，三者都不能与 difficulties 这样搭配。", "v33": "Addiction 意为上瘾、异常强烈的渴求，与释义一致。Attention 表示注意，Addition 表示增加，Admission 表示承认或入场，词义都不符。", "v34": "distraction 指分散注意力的事物，D 项“使你无法专注”正是其含义。A 项指位移事件，B 项“serious improvement”与词义矛盾，C 项指分离行为。", "v35": "conscious 意为有意的、有意识的，与 accidental“偶然的”形成对比。cautious 表示谨慎，curious 表示好奇，constant 表示持续的，均不合句意。", "v36": "addiction 意为瘾，addiction to alcohol 是固定搭配，表示酒瘾。addition 表示增加，attention 表示注意，admission 表示承认，均不指“瘾”。", "v37": "critical 意为至关重要的，of critical importance 是固定表达，表示至关重要。convenient 表示方便，cultural 表示文化，creative 表示创造，均不合语境。", "v38": "Distress 意为极度悲伤、痛苦，与释义对应。Disturbance 表示打扰，Distance 表示距离，Disaster 表示灾难，均不表示“极度痛苦”。", "v39": "adolescent 指从儿童成长为成人的青少年，C 项为其定义。20 多岁者、刚工作者、成年人都不属于青少年阶段。", "v40": "navigation system 是固定搭配，表示导航系统。communication 表示通信，motivation 表示动机，transportation 表示运输，都不合“导航”之意。", "v41": "identify 意为辨认出、识别，identify suspects 是常见搭配。weave 表示编织，oblige 表示迫使，accompany 表示陪伴，都不合句意。", "v42": "社工定期探访的对象应是独居老人，B 项符合语境。健康儿童、忙碌上班族、年轻人都不需要这类探访。", "v43": "appointment 意为预约，cancel an appointment 是固定搭配。disappointment 表示失望，punishment 表示惩罚，environment 表示环境，都不能被取消。", "v44": "tenderly 意为温柔地，与 care、nourish 的语境相合。faithfully 表示忠诚地，thoroughly 表示彻底地，selfishly 表示自私地，均不合句意。", "v45": "confess to doing sth 表示承认做过某事，to 后接动名词，故用 confess to having。recall 表示回忆，conceal 表示隐藏，complain 表示抱怨，通常搭配 of 或 about。", "v46": "faithfully意为“忠实地、尽职地”，与服务40年的句意相符。roughly“粗略地”、tenderly“温柔地”、reluctantly“不情愿地”都不能修饰长期服务。", "v47": "a pack of lies是固定搭配，意为“一派谎言”，与“frankly admitted”和“被质疑的报告”呼应。appealing、well-written、accurate都表示正面评价，不符合语境。", "v48": "worn意为“破旧的”，修饰blankets并与“剪开做睡袋”相符。faithful“忠诚的”、delicate“精致的”、tender“柔嫩的”都不能表示毯子破旧。", "v49": "renew就是“重新开始”，所以解释中填begin。stop“停止”、replace“替换”、postpone“推迟”都与“再次开始”相矛盾。", "v50": "sustain意为“维持、使持续”，与“除非创造就业，否则复苏难以持续”对应。prevented“阻止”、hindered“阻碍”、avoided“避免”意思相反。", "v51": "choke to death是固定搭配，意为“窒息而死”，符合浓烟环境。froze“冻僵”、drowned“溺死”、starved“饿死”都不符合句意。", "v52": "ignore意为“不理会、无视”，与“继续工作”相呼应。threw away“扔掉”、repeated“重复”、made“发表”都不合逻辑。", "v53": "weave意为“编织”，可指织出兔子图案。splits“分裂”、wears“穿”、ties“系”都不能表示在毛衣上织图案。", "v54": "be happy to oblige是客套搭配，意为“乐意效劳”。identify“辨认”、accompany“陪同”、weave“编织”都与此处“满足顾客需求”无关。", "v55": "delicate意为“纤细娇嫩的”，与slim并列形容手腕和脚踝。subtle“微妙的”不搭；weak“虚弱的”含贬义；slender多形容身材。", "v56": "split...in two意为“把……分裂成两部分”，与战争分裂国家的句意相符。identified“识别”、woven“编织”、accompanied“陪同”都不能表示“分裂”。", "v57": "accompany意为“陪同”，被动语态表示“由成年人陪同”。identify“识别”、split“分裂”、oblige“迫使；施恩”都不能表示“陪同儿童”。", "v58": "note作动词意为“注意到、指出”，法官指出米勒没有前科。predicted“预测”、refused“拒绝”、denoted“表示（符号含义）”都不符合语境。", "v59": "aloud意为“出声地”，与recite“背诵”和“学会后念出来”相呼应。emotionally“动情地”、slowly“慢慢地”、silently“默默地”都与出声念不符。", "v60": "thread意为“线”，gold and silver thread即“金银线”，符合织布的语境。split“分裂”、weave“编织”、oblige“迫使；施恩”都不能指“线”。", "v61": "reveal意为「透露、揭示」，与「不愿透露决定」的句意吻合。recover「恢复」、refresh「使清新」、register「登记」均与「透露消息」无关。", "v62": "定义说的是「因必要或明智而加以控制、限制」，正是restraint「克制、限制」。Recycling「回收」、Revision「修改」、Reservation「预订」词义不符。", "v63": "starve意为「挨饿」，与「找不到食物」的条件对应。stare「凝视」、steer「驾驶」、stick「坚持、粘贴」均不能表示饥饿。", "v64": "flexible「灵活的」才能「满足每个人需要」。frequent「频繁的」、fragile「易碎的」、fortunate「幸运的」都不合句意。", "v65": "与imaginative并列，需表示「灵活的、善于变通的」能力，故选flexible。fabulous「极好的」、favorable「有利的」、fantastic「极棒的」语义不对。", "v66": "full potential是固定搭配「全部潜力」，realize one's potential「发挥潜力」。professional「专业的」、practical「实际的」、promising「有前途的」不构成此搭配。", "v67": "与shame「羞愧」并列且与「好像是他们的错」呼应，应为guilt「内疚」。pride「自豪」、gratitude「感激」、confidence「信心」感情色彩不符。", "v68": "speak with great passion是固定表达「满怀激情地讲」。pressure「压力」、position「职位」、possession「财产」均不能与with great构成此意。", "v69": "be associated with「参与、与……有关联」符合句意。advanced「先进的」、attached「附着的（to）」、assisted「协助的」搭配或词义不当。", "v70": "so...that结构说明火灾「破坏性大」导致关门，故用damaging。delaying「延误的」、defeating「挫败的」、demanding「要求高的」不合语境。", "v71": "be essential to「对……必不可少」，与「维持生命」语义相配。occasional「偶尔的」、potential「潜在的」、optional「可选的」都不表必要性。", "v72": "与actual「实际存在的」形成对比，应是potential「潜在的」。practical「实用的」、particular「特定的」、positive「积极的」不能与actual构成对应。", "v73": "句意为规则「不再适用」，applicable「适用的」最贴切。aware「意识到的」、appropriate「恰当的」、approximate「大约的」均不表示适用性。", "v74": "sustainable development「可持续发展」是固定术语。stationary「静止的」、substantial「大量的」、sufficient「充足的」都不与development构成此搭配。", "v75": "定义是「乘交通工具往返于家和工作地之间」，即commute。communicate「交流」、comprise「包含」、companion「同伴」词义与词性均不合。", "v76": "sustainable 意为“可持续的”，与 use of resources 构成常见搭配“可持续利用资源”。supportive 是“支持的”，sufficient“足够的”，substantial“大量的”，均与资源利用的可持续理念不符。", "v77": "句中 describe sb./sth. in a particular way 正好是动词 label 的释义“给……贴标签、把……称为”。loyal 是形容词“忠诚的”，lapel 是名词“翻领”，leisure 是名词“闲暇”，词性和词义都不符。", "v78": "from every aspect 意为“从各个方面”，与句意“全面考虑问题”吻合。respect 表示“方面”时多用于 in this respect，approach“方法”，expect 是动词，都不能与 from every 搭配。", "v79": "appliance 意为“器具、家用电器”，household appliance 是固定说法，释义中的 machine 也提示它是实物。application 是“申请、应用”，acquaintance“熟人”，append 是动词“附加”，均不符。", "v80": "embraced 意为“拥抱”，与前面 threw his arms round her 和 passionately 呼应。endured“忍受”、embarrassed“使尴尬”、empowered“授权”都不能描述两人相拥的动作。", "t1": "socially forgiven 译为“社会纵容、社会宽容”较贴切，forgive 在此不是“原谅某人”。注意 difference 后接 between...and...，冒号后可用破折号或“即”引出同位说明。", "t2": "关键短语 engage with 意为“适应、融入”，而非“参与”。可用 find it hard to do 句型；注意时态用过去时 found，因原句是“发现”。", "t3": "“挂满”可用 be decorated with 或 be covered with；“获奖照片”宜译成 pictures of awards 或 award-winning photos。showing off 意为“炫耀”，与原意有偏差。", "t4": "“碰到某人”用 bump into 或 run into，不能用 meet。Guess who... 是口语疑问句，注意 who 作宾语时仍用 who 而非 whom，today 置于句末。", "t5": "“苦于”用 suffer from，后接名词 inability；“预示未来”即 see into the future 或 predict the future。like many later experts 作插入状语，注意 this one 指代前文专家。", "t6": "drool over 是俚语，意为“着迷地看、垂涎”，对应“忘情地观看”，比 watch 更传神。“时尚编辑”是 fashion editors，every item 用单数表泛指每样东西。", "t7": "prompt sb. to do 意为“促使某人做”；“探讨”可译为 ask 或 explore。“心理治疗师”是 psychotherapist。what really matters 译为“真正重要的东西”，注意保留引号。", "t8": "wired 是双关，既指“上网、连着电子设备”，又指“紧张兴奋”，故译为“使用电子产品”。reboot 是“重启”，but we're not doing it 译为“我们却没有做到”。", "t9": "confess to sb. 意为“向某人坦白、坦言”，注意介词是 to；in one of his letters 译为“在他的其中一封信里”。felt fear 译“感到畏惧”，时态为过去时。", "t10": "slaves to 译为“……的奴隶”；be supposed to 是“本应该”，暗含转折。定语从句 the devices that... 需前置或拆句；giving us more time to... 译成“能让我们有更多时间……”。", "t11": "此句是比喻句，knights in shining armor 原指“身披闪亮盔甲的骑士”，这里喻指危难时挺身相助的人，所以保留比喻的形象译法；the most important aspect 意为“最重要的方面”，译成“最重要的”更符合中文表达。", "t12": "“靠……维持生命”用被动结构 be nourished by 表达；water 后接过去分词短语 drawn up through their roots，作后置定语，译为“靠根吸收的水分”，up 体现向上吸取。", "t13": "关键搭配 try out 意为“试用、试演”，presenter 是英式说法，指“主持人”；这里用现在进行时表示正在进行的动作，for the show 作目的状语。", "t14": "“全神贯注做某事”的固定表达是 give one's full attention to sth.；介词 to 后接 what 引导的宾语从句，注意 you are doing 用现在进行时来体现“正在做”。", "t15": "此句为长句，宜拆译：would not be…but…译为“尽管不是……却是……”；for which 引导的定语从句后置，拆成独立短句；“rarer than love”用比较级，体现“比爱情更珍贵”。", "t16": "“总觉得”用 can't help but do（情不自禁）表达，后接 that 宾语从句；“没把知道的全部告诉我们”用比较结构 more than he has told us 来表达，注意 has told 的现在完成时。", "t17": "难点是 so keen was his desire…yet so deep was his longing… 的倒装：so 加形容词提前，起强调作用，译时应拆成两个短句；“upheld his own”意为“支撑、激励他”，不宜直译。", "t18": "where 引导定语从句，修饰 campus/student groups；cocurricular skills 指“课外技能”，along with many other students like you 译成“和许多志同道合的同学”，更符合汉语搭配。", "t19": "此句是明喻句：like threads of color being woven into a gray web，其中 being woven 是现在分词被动式，作后置定语；翻译时应保留“线”和“网”的形象，用“急促”译 walking fast。", "t20": "考查 spend…(in) doing 的被动形式 be spent in caring for others；“大半辈子”用 most of her life，不能逐字译成 half；care for 意为“照顾”。", "t21": "afforded by 是过去分词短语作后置定语，修饰 convenience and assistance；a pocket-size information bank 是同位语，用来补充说明手机，译为“袖珍信息库”最贴切。", "t22": "whose 引导的定语从句修饰 a peaceful spot，译为“它的价值”；only…once you graduate 表示“只有毕业后才意识到”，注意把 only 的强调意味和 once 引导的时间状语从句译出。", "t23": "两个 the woman 是同位语结构，第二个由 he had never seen yet whose written words… 修饰，宜拆成两句译；unfailingly 译为“始终、从不间断”，sustain 引申为“精神支柱”。", "t24": "此句是三句排比，应保持 you… 的句式；sit through 意为“从头到尾听完”，cope up with 意为“应付”，research minds 指“科研人才、科研大咖”，译时不必死扣字面。", "t25": "“交战各方”用 the warring sides；“对……达成一致”用固定搭配 agree upon sth.；“无条件停火”译为 unconditional ceasefire，注意时态用现在完成时 have agreed。", "t26": "重点是把 equip sb. for sth. 译成“使某人更好地应对”，把 foundation of knowledge 译成“知识基础”；future 修饰 challenges，汉译时须前置为“未来生活中面临的挑战”。", "t27": "“找到”用 get hold of 比 find 更口语自然；“照看孩子”用 babysit 一词即可；to see if... 表示目的，if 不能换成 that，且 must 要译出“必须”。", "t28": "以 Such beauty 作主语对应“这样的美景”，unexpected 译“出乎意料”；in the midst of the city 意即“市中心”，避免生硬直译成“城市中间”。", "t29": "“潜水”用 dive into the sea，“采集”用 collect，“海洋生物”是 marine organisms；to collect 作目的状语，注意 dive 后须接介词 into。", "t30": "“冒险试用”是固定搭配 take a chance on sb.，介词 on 不可漏；“出道不太久”译作 relatively new，修饰 young actor，时态用过去进行表示当时情形。"};
+</script>
+<script>
+(function(){
+  var D = window.QUIZ_DATA;
+  var EX = (window.QUIZ_DATA.explain||{});
+  var KEY = 'english_quiz_records_v1';
+
+  // 每个词汇答案词的中文释义（按题号）
+  var GLOSS = {
+    1:'adv. 肯定地；确实地', 2:'n. 基础；地基', 3:'v. 激励；激发', 4:'adj. 冲动的', 5:'v. 互动；交往',
+    6:'v. 装备；使具备', 7:'n. 挑战', 8:'adj. 情绪化的；感情用事的', 9:'n. 冒险', 10:'phr. 冷静下来；放松',
+    11:'n. 机会', 12:'phr. 没有特定计划或方式', 13:'v. 探索', 14:'v. 一头扎进；投入', 15:'adj. 无数的',
+    16:'v. 失败', 17:'phr. 保持健康', 18:'n. 利润', 19:'adj. 可获得的；可用的', 20:'adj. 光荣的；辉煌的',
+    21:'n. 障碍', 22:'v. 提醒；使警觉', 23:'phr. 获得政府或主管部门许可（在诊所）工作', 24:'phr. 依赖设备', 25:'v. 促使',
+    26:'n. 痛苦；苦恼', 27:'phr. 被允许或鼓励成长，感到被爱与支持', 28:'v. 滋养', 29:'n. 通勤者', 30:'v. 使参与',
+    31:'v. 促使', 32:'v. 遇到；遭遇', 33:'n. 瘾；上瘾', 34:'phr. 让人分心的事物', 35:'adj. 有意的；有意识的',
+    36:'n. 上瘾', 37:'adj. 至关重要的', 38:'n. 痛苦；悲伤', 39:'phr. 青少年', 40:'n. 导航',
+    41:'v. 辨认出；确认', 42:'phr. 独居老人', 43:'n. 预约', 44:'adv. 温柔地', 45:'v. 承认；坦白',
+    46:'adv. 忠实地', 47:'phr. 一派谎言', 48:'adj. 破旧的', 49:'v. 开始', 50:'v. 维持；支撑',
+    51:'v. 窒息', 52:'v. 忽视', 53:'v. 编织', 54:'v. 效劳；帮忙', 55:'adj. 娇嫩的；精致的',
+    56:'v. 分裂', 57:'v. 陪同', 58:'v. 指出；注意到', 59:'adv. 出声地', 60:'n. 线',
+    61:'v. 透露', 62:'n. 克制；限制', 63:'v. 挨饿', 64:'adj. 灵活的', 65:'adj. 灵活的',
+    66:'n. 潜力', 67:'n. 内疚', 68:'n. 热情；激情', 69:'adj. 与…有关联的', 70:'adj. 破坏性的',
+    71:'adj. 必不可少的', 72:'adj. 潜在的', 73:'adj. 适用的', 74:'adj. 可持续的', 75:'v. 通勤',
+    76:'adj. 可持续的', 77:'v. 贴标签；把…称为', 78:'n. 方面', 79:'n. 家用电器', 80:'v. 拥抱'
+  };
+
+  function load(){ try{ return JSON.parse(localStorage.getItem(KEY)||'{}'); }catch(e){ return {}; } }
+  function save(){ try{ localStorage.setItem(KEY, JSON.stringify(R)); }catch(e){} }
+  var R = load();
+
+  var vocab = D.vocab.map(function(v){ return {id:'v'+v.n, kind:'vocab', src:v.src, stem:v.en, hint:v.zh, ans:v.a, gloss:GLOSS[v.n]||'', opts:v.o}; });
+  var trans = D.trans.map(function(t){ return {id:'t'+t.n, kind:'trans', dir:t.d, src:5, stem:t.q, ans:t.a, opts:null}; });
+
+  var list = [], idx = 0, answered = false, revealed = false;
+
+  // 兼容旧记录：没有 wrong/streak 字段的补上
+  Object.keys(R).forEach(function(k){
+    var r = R[k];
+    if(!r) return;
+    if(r.wrong === undefined){ r.wrong = (r.ok===0); r.streak = 0; }
+    if(r.streak === undefined) r.streak = 0;
+  });
+
+  var $ = function(id){ return document.getElementById(id); };
+
+  function norm(s){ return (s||'').toLowerCase().replace(/[’']/g,"'").replace(/[^a-z0-9\u4e00-\u9fa5]+/g,' ').replace(/\s+/g,' ').trim(); }
+
+  function sim(user, ans){
+    if(!user) return 0;
+    if(/[\u4e00-\u9fa5]/.test(ans)){
+      var a = ans.replace(/[^\u4e00-\u9fa5]/g,'').split('');
+      var set = {}; user.replace(/[^\u4e00-\u9fa5]/g,'').split('').forEach(function(c){set[c]=1;});
+      if(!a.length) return 0;
+      var hit = a.filter(function(c){ return set[c]; }).length;
+      return hit/a.length;
+    }
+    var aw = norm(ans).split(' ').filter(Boolean);
+    var uw = {}; norm(user).split(' ').filter(Boolean).forEach(function(w){ uw[w]=1; });
+    if(!aw.length) return 0;
+    var h = aw.filter(function(w){ return uw[w]; }).length;
+    return h/aw.length;
+  }
+
+  var curSet = 'all';
+  function setList(name){
+    curSet = name;
+    if(name==='all') list = vocab.concat(trans);
+    else if(name==='vocab') list = vocab.slice();
+    else if(name==='trans') list = trans.filter(function(t){return t.dir==='c2e';});
+    else if(name==='trans2') list = trans.filter(function(t){return t.dir==='e2c';});
+    else if(name==='s1') list = vocab.filter(function(v){return v.src===1;});
+    else if(name==='s2') list = vocab.filter(function(v){return v.src===2;});
+    else if(name==='s3') list = vocab.filter(function(v){return v.src===3;});
+    else if(name==='s4') list = vocab.filter(function(v){return v.src===4;});
+    else if(name==='s5') list = trans.slice();
+    else if(name==='wrong') list = vocab.concat(trans).filter(function(x){ return R[x.id] && R[x.id].wrong; });
+    idx = 0;
+    if(!list.length){ alert('这个分类里没有题目（错题本是空的）'); return; }
+    hide(document.getElementById('setup'));
+    show(document.getElementById('quizCard'));
+    show(document.getElementById('foot'));
+    answered = false; revealed = false;
+    render();
+  }
+
+  function show(el){ el.style.display=''; }
+  function hide(el){ el.style.display='none'; }
+
+  function render(){
+    var it = list[idx];
+    answered = false; revealed = false;
+    $('qtype').textContent = it.kind==='vocab' ? '词汇单选' : (it.dir==='c2e' ? '翻译 · 中译英' : '翻译 · 英译中');
+    $('qsrc').textContent = it.kind==='vocab' ? ('专项练习'+it.src) : ('专项练习5');
+    $('qidx').textContent = (idx+1)+' / '+list.length;
+    $('stem').textContent = it.stem;
+    $('input').value = '';
+    $('result').innerHTML = '';
+    $('options').innerHTML = '';
+    $('prevBtn').disabled = idx===0;
+    $('nextBtn').textContent = idx===list.length-1 ? '完成' : '下一题';
+
+    if(it.kind==='vocab'){
+      $('hint').textContent = '中文意思：'+it.hint+'　（点选正确选项）';
+      $('input').style.display = 'none';
+      $('submitBtn').style.display = 'none';
+      $('peekBtn').style.display = 'none';
+      $('options').style.display = '';
+      var arr = shuffleArr(it.opts.map(function(o){
+        return {t:o, ok: norm(o)===norm(it.ans)};
+      }));
+      arr.forEach(function(x,i){
+        var b = document.createElement('button');
+        b.className = 'optbtn';
+        b.setAttribute('data-ok', x.ok ? '1' : '0');
+        b.setAttribute('data-text', x.t);
+        b.innerHTML = '<b>'+'ABCD'[i]+'.</b>'+esc(x.t);
+        b.onclick = function(){ pickOption(b); };
+        $('options').appendChild(b);
+      });
+    } else {
+      $('hint').textContent = (it.dir==='c2e' ? '把下面的中文译成英文，输入你的译文' : '把下面的英文译成中文，输入你的译文');
+      $('input').style.display = '';
+      $('submitBtn').style.display = '';
+      $('peekBtn').style.display = '';
+      $('options').style.display = 'none';
+      $('input').focus();
+    }
+  }
+
+  function shuffleArr(a){
+    for(var i=a.length-1;i>0;i--){var j=Math.floor(Math.random()*(i+1));var t=a[i];a[i]=a[j];a[j]=t;}
+    return a;
+  }
+
+  function pickOption(btn){
+    if(answered) return;
+    answered = true;
+    var it = list[idx];
+    var ok = btn.getAttribute('data-ok')==='1';
+    var mine = btn.getAttribute('data-text');
+    saveRec(it, ok);
+    var nodes = $('options').children;
+    for(var i=0;i<nodes.length;i++){
+      var n = nodes[i];
+      if(n.getAttribute('data-ok')==='1') n.className = 'optbtn right';
+      else if(n===btn) n.className = 'optbtn wrong';
+      else n.className = 'optbtn dim';
+    }
+    $('result').innerHTML = '<div class="ansbox '+(ok?'ok':'no')+'">'
+      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误')+'</div>'
+      + '<div class="k" style="margin-top:8px">✅ 正确答案</div><div class="v">'+esc(it.ans)+'<span class="gloss">'+esc(it.gloss)+'</span></div>'
+      + (ok ? '' : '<div class="k">你选的：'+esc(mine)+'</div>')
+      + '<div class="k">中文意思：'+esc(it.hint)+'</div>'
+      + (EX[it.id]?'<div class="exp">💡 解析：'+esc(EX[it.id])+'</div>':'')
+      + streakNote(it) + '</div>';
+  }
+
+  // 记录一次作答；错题需连续答对 3 次才移出错题本
+  function saveRec(it, ok){
+    var rec = R[it.id] || {ok:1, wrong:false, streak:0};
+    if(rec.wrong === undefined) rec.wrong = (rec.ok===0);
+    if(rec.streak === undefined) rec.streak = 0;
+
+    if(ok){
+      if(rec.wrong){ rec.streak++; if(rec.streak >= 3){ rec.wrong = false; rec.streak = 3; rec.cleared = 1; } }
+      rec.ok = 1;
+    } else {
+      rec.wrong = true;
+      rec.streak = 0;
+      rec.ok = 0;
+    }
+    rec.t = Date.now();
+    R[it.id] = rec;
+    save();
+    refreshStats();
+    // 错题重练模式下：还留在错题本的题，放回队尾继续练（连对3次前不放出来）
+    if(curSet === 'wrong' && rec.wrong && ok){
+      list.push(it);
+    }
+    return rec;
+  }
+
+  // 错题进度提示（错题本中的题答对后显示 连对 x/3）
+  function streakNote(it){
+    var rec = R[it.id];
+    if(!rec) return '';
+    if(rec.cleared){ rec.cleared = 0; save(); return '<div class="k" style="margin-top:6px">🎉 连续答对 3 次，已移出错题本</div>'; }
+    if(!rec.wrong) return '';
+    var left = 3 - rec.streak;
+    return '<div class="k" style="margin-top:6px">🔁 错题本：已连对 <b>'+rec.streak+'/3</b>，再对 '+left+' 次就移出错题本</div>';
+  }
+
+  function submit(){
+    if(answered) return;
+    var it = list[idx];
+    var user = $('input').value.trim();
+    if(!user){ $('input').focus(); return; }
+    var s = 0, ok = false, partial = false;
+
+    if(it.kind==='vocab'){
+      var a = norm(it.ans), u = norm(user);
+      ok = (u===a || u.replace(/^(a|an|the) /,'')===a || a.replace(/^(a|an|the) /,'')===u);
+    } else {
+      s = sim(user, it.ans);
+      ok = s >= 0.75;
+      partial = !ok && s >= 0.45;
+    }
+
+    answered = true;
+    saveRec(it, ok);
+
+    var judge = ok ? '<div class="judge ok">✅ 回答正确</div>'
+              : (partial ? '<div class="judge mid">🤏 和参考答案有差距（相似度 '+Math.round(s*100)+'%）</div>'
+              : '<div class="judge no">❌ 回答错误</div>');
+
+    var html = '<div class="ansbox '+(ok?'ok':(partial?'info':'no'))+'">'+judge
+      + '<div class="k" style="margin-top:8px">✅ 正确答案</div><div class="v">'+esc(it.ans)+'</div>'
+      + (ok ? '' : '<div class="k">你写的：'+esc(user)+'</div>')
+      + (it.kind==='vocab' ? '<div class="k">中文意思：'+esc(it.hint)+'</div>' : '')
+      + (partial ? '<div class="selfeval"><span class="pill" data-eval="1">算我对</span><span class="pill" data-eval="0">再练一遍</span></div>' : '')
+      + (EX[it.id]?'<div class="exp">💡 解析：'+esc(EX[it.id])+'</div>':'') + (ok ? streakNote(it) : '')
+      + '</div>';
+
+    if(it.kind==='vocab' && it.opts){
+      html += '<div class="ansbox info" style="margin-top:8px"><div class="k">原题选项（✓ 为正确答案）</div><ul class="opts">'
+        + it.opts.map(function(o){
+            var isA = norm(o) === norm(it.ans);
+            return '<li' + (isA ? ' class="rightopt"' : '') + '>' + esc(o) + (isA ? ' <b>✓ 正确答案</b>' : '') + '</li>';
+          }).join('')
+        + '</ul></div>';
+    }
+    $('result').innerHTML = html;
+    if(partial){
+      $('result').querySelectorAll('.pill').forEach(function(p){
+        p.onclick = function(){
+          saveRec(it, p.getAttribute('data-eval')==='1');
+          p.parentNode.parentNode.className = 'ansbox ok';
+          p.parentNode.parentNode.innerHTML = '<div class="k">已记录</div><div class="v">'+esc(it.ans)+'</div>';
+        };
+      });
+    }
+    refreshStats();
+  }
+
+  function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}); }
+
+  function refreshStats(){
+    var ids = {};
+    vocab.concat(trans).forEach(function(x){ ids[x.id]=1; });
+    var done=0, ok=0, wrong=0;
+    Object.keys(R).forEach(function(k){
+      if(!ids[k]) return;
+      done++; if(R[k].ok) ok++; if(R[k].wrong) wrong++;
+    });
+    var total = vocab.length + trans.length;
+    $('stProg').textContent = done+'/'+total;
+    $('stAcc').textContent = done? (Math.round(ok/done*100)+'%') : '—';
+    $('stWrong').textContent = wrong;
+    $('wrongcount').textContent = wrong+' 题';
+    $('barfill').style.width = (done/total*100)+'%';
+  }
+
+  // events
+  document.querySelectorAll('.mode').forEach(function(m){
+    m.onclick = function(){
+      document.querySelectorAll('.mode').forEach(function(x){x.classList.remove('on')});
+      m.classList.add('on');
+      setList(m.getAttribute('data-set'));
+    };
+  });
+
+  $('submitBtn').onclick = submit;
+  $('skipBtn').onclick = function(){
+    if(!answered){ saveRec(list[idx], false); answered=true; }
+    if(list[idx].kind==='vocab'){
+      var nodes=$('options').children;
+      for(var i=0;i<nodes.length;i++){
+        if(nodes[i].getAttribute('data-ok')==='1') nodes[i].className='optbtn right';
+        else nodes[i].className='optbtn dim';
+      }
+    }
+    $('result').innerHTML = '<div class="ansbox info"><div class="k">跳过 · 正确答案</div><div class="v">'+esc(list[idx].ans)+(list[idx].gloss?'<span class="gloss">'+esc(list[idx].gloss)+'</span>':'')+'</div>'+(EX[list[idx].id]?'<div class="exp">💡 解析：'+esc(EX[list[idx].id])+'</div>':'')+'</div>';
+  };
+  $('peekBtn').onclick = function(){
+    if(revealed) return; revealed=true;
+    var it=list[idx];
+    if(it.kind==='vocab'){
+      $('result').innerHTML = '<div class="ansbox info"><div class="k">提示选项（✓ 为正确答案）</div><ul class="opts">'
+        + it.opts.map(function(o){
+            var isA = norm(o) === norm(it.ans);
+            return '<li' + (isA ? ' class="rightopt"' : '') + '>' + esc(o) + (isA ? ' <b>✓ 正确答案</b>' : '') + '</li>';
+          }).join('')
+        + '</ul><div class="k" style="margin-top:6px">中文意思：'+esc(it.hint)+'</div></div>';
+    } else {
+      $('result').innerHTML = '<div class="ansbox info"><div class="k">参考答案（✓ 正确答案）</div><div class="v">'+esc(it.ans)+'</div>'+(EX[it.id]?'<div class="exp">💡 解析：'+esc(EX[it.id])+'</div>':'')+'</div>';
+    }
+  };
+  $('prevBtn').onclick = function(){ if(idx>0){ idx--; render(); } };
+  $('nextBtn').onclick = function(){
+    if(idx < list.length-1){ idx++; render(); }
+    else { exitToMenu(); }
+  };
+  $('exitBtn').onclick = exitToMenu;
+  $('resetBtn').onclick = function(){
+    if(confirm('确定清空所有作答记录？')){
+      R = {}; save(); refreshStats();
+    }
+  };
+  function exitToMenu(){
+    hide(document.getElementById('quizCard'));
+    hide(document.getElementById('foot'));
+    hide(document.getElementById('sheetCard'));
+    show(document.getElementById('setup'));
+    list=[]; idx=0;
+  }
+
+  // 答案速查表
+  function buildSheet(){
+    var h = '<div class="shead" style="border-top:none;margin-top:0">词汇单选 · 专项练习1–4（80题）</div>';
+    D.vocab.forEach(function(v){
+      h += '<div class="srow"><span class="sno">'+v.n+'</span><div class="sbody"><div class="sstem">'+esc(v.en)+'</div>'
+         + '<div class="sans">'+esc(v.a)+'<span class="gloss">'+esc(GLOSS[v.n]||'')+'</span></div><div class="szh">'+esc(v.zh)+'</div>'+(EX['v'+v.n]?'<div class="sexp">💡 '+esc(EX['v'+v.n])+'</div>':'')+'</div></div>';
+    });
+    h += '<div class="shead">专项练习5 · 翻译题（30题）</div>';
+    D.trans.forEach(function(t){
+      h += '<div class="srow"><span class="sno">'+t.n+'</span><div class="sbody"><div class="sstem">'+esc(t.q)+'</div>'
+         + '<div class="sans">'+esc(t.a)+'</div>'+(EX['t'+t.n]?'<div class="sexp">💡 '+esc(EX['t'+t.n])+'</div>':'')+'</div></div>';
+    });
+    document.getElementById('sheetBody').innerHTML = h;
+  }
+  document.getElementById('sheetBtn').onclick = function(){
+    hide(document.getElementById('setup'));
+    show(document.getElementById('sheetCard'));
+    buildSheet();
+    window.scrollTo(0,0);
+  };
+  document.getElementById('sheetBack').onclick = function(){
+    hide(document.getElementById('sheetCard'));
+    show(document.getElementById('setup'));
+  };
+
+  $('input').addEventListener('keydown', function(e){
+    if(e.key==='Enter' && !e.shiftKey){ e.preventDefault(); if(!answered) submit(); else if(idx<list.length-1){ idx++; render(); } }
+  });
+
+  refreshStats();
+})();
+</script>
+</body>
+</html>
