@@ -306,7 +306,7 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
     $('barfill').style.width=(done/Q.length*100)+'%';
   }
 
-  $('nextBtn').onclick=function(){ if(idx<pool.length-1){ idx++; render(); } else { exitMenu(); } };
+  $('nextBtn').onclick=function(){ if(idx<pool.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitMenu(); } };
   $('prevBtn').onclick=function(){ if(idx>0){ idx--; render(); } };
   $('exitBtn').onclick=exitMenu;
   function exitMenu(){ $('quizCard').style.display='none'; $('foot').style.display='none'; $('setup').style.display=''; buildModes(); refreshStats(); }
