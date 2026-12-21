@@ -288,6 +288,8 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
   var trans = D.trans.map(function(t){ return {id:'t'+t.n, kind:'trans', dir:t.d, src:5, stem:t.q, ans:t.a, opts:null}; });
 
   var list = [], idx = 0, answered = false, revealed = false;
+  var POSKEY='english_pos';
+  function savePos(){ try{ localStorage.setItem(POSKEY, JSON.stringify({set:curSet, idx:idx, ts:Date.now()})); }catch(e){} }
 
   // 兼容旧记录：没有 wrong/streak 字段的补上
   Object.keys(R).forEach(function(k){
@@ -318,7 +320,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
   }
 
   var curSet = 'all';
-  function setList(name){
+  function setList(name, at){
     curSet = name;
     if(name==='all') list = vocab.concat(trans);
     else if(name==='vocab') list = vocab.slice();
@@ -330,8 +332,9 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     else if(name==='s4') list = vocab.filter(function(v){return v.src===4;});
     else if(name==='s5') list = trans.slice();
     else if(name==='wrong') list = vocab.concat(trans).filter(function(x){ return R[x.id] && R[x.id].wrong; });
-    idx = 0;
+    idx = at || 0;
     if(!list.length){ alert('这个分类里没有题目（错题本是空的）'); return; }
+    if(idx >= list.length) idx = 0;
     hide(document.getElementById('setup'));
     show(document.getElementById('quizCard'));
     show(document.getElementById('foot'));
@@ -344,6 +347,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
 
   function render(){
     var it = list[idx];
+    savePos();
     answered = false; revealed = false;
     $('qtype').textContent = it.kind==='vocab' ? '词汇单选' : (it.dir==='c2e' ? '翻译 · 中译英' : '翻译 · 英译中');
     $('qsrc').textContent = it.kind==='vocab' ? ('专项练习'+it.src) : ('专项练习5');
@@ -524,6 +528,17 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
       setList(m.getAttribute('data-set'));
     };
   });
+
+  (function(){
+    var p=null; try{ p=JSON.parse(localStorage.getItem(POSKEY)||'null'); }catch(e){}
+    if(!p||!p.set) return;
+    var cont=document.querySelector('.modes'); if(!cont) return;
+    var names={all:'混合练习',vocab:'词汇单选',trans:'翻译·中译英',trans2:'翻译·英译中',s1:'练习1',s2:'练习2',s3:'练习3',s4:'练习4',s5:'练习5',wrong:'错题重练'};
+    var d=document.createElement('div'); d.className='mode'; d.id='resumeCard';
+    d.innerHTML='<b>⏯ 继续上次</b><span>'+(names[p.set]||p.set)+' · 第 '+(p.idx+1)+' 题</span>';
+    d.onclick=function(){ setList(p.set, p.idx); };
+    cont.insertBefore(d, cont.firstChild);
+  })();
 
   $('submitBtn').onclick = submit;
   $('skipBtn').onclick = function(){
