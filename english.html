@@ -569,7 +569,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
   $('prevBtn').onclick = function(){ if(idx>0){ idx--; render(); } };
   $('nextBtn').onclick = function(){
     if(idx < list.length-1){ idx++; render(); }
-    else { exitToMenu(); }
+    else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitToMenu(); }
   };
   $('exitBtn').onclick = exitToMenu;
   $('resetBtn').onclick = function(){
