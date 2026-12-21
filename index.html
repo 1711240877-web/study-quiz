@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>期末刷题中心 · 英语 / 财务管理 / 成本会计 / 近现代史</title>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;font-family:-apple-system,"PingFang SC","Helvetica Neue",Arial,sans-serif;background:#eef2f7;color:#1c2230}
+.top{position:sticky;top:0;z-index:10;background:#fff;border-bottom:1px solid #dfe6f0;padding:10px 12px 8px}
+h1{font-size:16px;margin:0 0 8px}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tab{flex:1;min-width:96px;border:1px solid #d7e0ee;background:#f4f7fc;border-radius:10px;padding:8px 6px;text-align:center;font-size:13px;font-weight:600;cursor:pointer;color:#2b6fd6;line-height:1.3}
+.tab span{display:block;font-size:10.5px;color:#7b8798;font-weight:400;margin-top:2px}
+.tab.on{background:#2563eb;color:#fff;border-color:#2563eb}
+.tab.on span{color:#cfe0ff}
+.frame{width:100%;height:calc(100vh - 120px);border:0;display:block;background:#eef2f7}
+.mini-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;color:#7b8798}
+.mini-actions .lnk{color:#2563eb;cursor:pointer;text-decoration:underline;white-space:nowrap;padding:2px 4px}
+#bkModal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:99;align-items:center;justify-content:center;padding:14px}
+#bkModal.on{display:flex}
+#bkModal .box{background:#fff;border-radius:14px;padding:14px;width:100%;max-width:540px}
+#bkModal h3{margin:0 0 8px;font-size:14px}
+#bkModal textarea{width:100%;height:170px;font-size:12px;border:1px solid #cfd9e8;border-radius:8px;padding:8px;font-family:inherit}
+#bkModal .row{display:flex;gap:8px;margin-top:9px}
+#bkModal .btn{flex:1;border:none;border-radius:8px;padding:10px;font-size:14px;font-weight:600;background:#2563eb;color:#fff}
+#bkModal .btn.sec{background:#e6edf8;color:#2563eb}
+#bkModal .note{font-size:11px;color:#7b8798;margin-top:6px;line-height:1.5}
+</style>
+</head>
+<body>
+<div class="top">
+  <h1>📚 期末刷题中心（英语 · 财务管理 · 成本会计 · 近代史）</h1>
+  <div class="tabs">
+    <div class="tab on" data-f="english.html">大学英语 I<span>专项练习 1–5 · 110 题</span></div>
+    <div class="tab" data-f="caiwu.html">财务管理<span>知到作业 · 325 题</span></div>
+    <div class="tab" data-f="chengben.html">成本会计<span>学习通作业 · 265 题</span></div>
+    <div class="tab" data-f="his.html">中国近现代史<span>学习通 7 章 · 210 题</span></div>
+  </div>
+  <div class="mini-actions">
+    <span id="bkStats">记录：—</span>
+    <span><span class="lnk" id="expBtn">📤 导出备份</span><span class="lnk" id="impBtn">📥 导入备份</span></span>
+  </div>
+</div>
+<iframe class="frame" id="fr" src="english.html"></iframe>
+
+<div id="bkModal">
+  <div class="box">
+    <h3 id="bkTitle">备份</h3>
+    <textarea id="bkText" spellcheck="false" autocomplete="off"></textarea>
+    <div class="row">
+      <button class="btn" id="bkOk">确定</button>
+      <button class="btn sec" id="bkClose">关闭</button>
+    </div>
+    <div class="note" id="bkNote"></div>
+  </div>
+</div>
+
+<script>
+var KEYS=['english_quiz_records_v1','fmq_records_v1','cost_records_v1','his_records_v1'];
+
+function collect(){
+  var o={};
+  KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v) o[k]=JSON.parse(v); }catch(e){} });
+  return o;
+}
+function countWrong(){
+  var total=0;
+  var o=collect();
+  Object.keys(o).forEach(function(k){ Object.keys(o[k]||{}).forEach(function(id){ if(o[k][id] && o[k][id].wrong) total++; }); });
+  return total;
+}
+function refreshStats(){
+  var el=document.getElementById('bkStats');
+  if(el) el.textContent='记录：错题 '+countWrong()+' 题';
+}
+function openModal(title,text,note,onOk){
+  document.getElementById('bkTitle').textContent=title;
+  document.getElementById('bkText').value=text;
+  document.getElementById('bkNote').textContent=note||'';
+  var m=document.getElementById('bkModal'); m.classList.add('on');
+  window.__bkOk=onOk||null;
+}
+document.getElementById('bkClose').onclick=function(){ document.getElementById('bkModal').classList.remove('on'); };
+document.getElementById('bkOk').onclick=function(){
+  if(window.__bkOk){ window.__bkOk(document.getElementById('bkText').value); }
+  document.getElementById('bkModal').classList.remove('on');
+};
+document.getElementById('expBtn').onclick=function(){
+  var s=JSON.stringify(collect());
+  openModal('导出备份（长按文本框全选复制，自己发给自己保存）', s, '这段文字就是你的答题记录+错题本。下次进来若记录没了，点「导入备份」把它粘贴回来即可。');
+};
+document.getElementById('impBtn').onclick=function(){
+  openModal('导入备份（把之前导出的文字粘贴到下面，再点确定）','', '导入后会覆盖当前记录。');
+  window.__bkOk=function(txt){
+    try{
+      var o=JSON.parse(txt);
+      Object.keys(o).forEach(function(k){
+        if(KEYS.indexOf(k)>=0 && o[k]) localStorage.setItem(k, JSON.stringify(o[k]));
+      });
+      refreshStats();
+      try{ var fr=document.getElementById('fr'); fr.contentWindow.location.reload(); }catch(e){}
+      alert('导入成功');
+    }catch(e){ alert('备份文字格式不对：'+e.message); }
+  };
+};
+
+document.querySelectorAll('.tab').forEach(function(t){
+  t.onclick=function(){
+    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
+    t.classList.add('on');
+    document.getElementById('fr').src=t.getAttribute('data-f');
+  };
+});
+refreshStats();
+</script>
+</body>
+</html>
