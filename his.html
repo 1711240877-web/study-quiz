@@ -108,6 +108,10 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
 (function(){
   var Q = window.QUESTIONS, $ = function(id){return document.getElementById(id)};
   var KEY='his_records_v1';
+  var POSKEY='his_pos', curMeta=null;
+  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='ch') return meta.ch; return ''; }
+  function poolFor(meta){ if(!meta) return []; if(meta.type==='all') return Q.slice(); if(meta.type==='ch') return Q.filter(function(q){return q.ch===meta.ch}); if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
+  function savePos(){ if(!curMeta) return; try{ localStorage.setItem(POSKEY, JSON.stringify({meta:curMeta, idx:idx, ts:Date.now()})); }catch(e){} }
   var R=(function(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
   function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -124,21 +128,22 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
       var d=document.createElement('div'); d.className='mode'+(cls?' '+cls:'');
       d.innerHTML='<b>'+label+'</b><span>'+sub+'</span>'; d.onclick=fn; m.appendChild(d);
     }
-    add('全部（7章）', Q.length+' 题', function(){ start(Q.slice()) });
+    try{ var __p=JSON.parse(localStorage.getItem(POSKEY)||'null'); if(__p&&__p.meta){ var __pl=poolFor(__p.meta); if(__pl.length && __p.idx>=0 && __p.idx<__pl.length){ add('⏯ 继续上次：'+metaName(__p.meta), '第 '+(__p.idx+1)+' / '+__pl.length+' 题', function(){ start(__pl.slice(), __p.meta, __p.idx); }); } } }catch(e){}
+    add('全部（7章）', Q.length+' 题', function(){ start(Q.slice(), {type:'all'}) });
     CHS.forEach(function(ch){
       var n=Q.filter(function(q){return q.ch===ch}).length;
-      add(ch, n+' 题', function(){ start(Q.filter(function(q){return q.ch===ch})) });
+      add(ch, n+' 题', function(){ start(Q.filter(function(q){return q.ch===ch}), {type:'ch', ch:ch}) });
     });
     var wc=Object.keys(R).filter(function(k){return R[k].wrong}).length;
     add('错题重练', wc+' 题', function(){
       var list=Q.filter(function(q){return R[q.id]&&R[q.id].wrong});
       if(!list.length){ alert('错题本是空的'); return; }
-      start(list);
+      start(list, {type:'wrong'});
     }, 'wrongmode');
   }
 
-  function start(list){
-    pool=list; idx=0;
+  function start(list, meta, at){
+    pool=list; curMeta=meta||null; idx=at||0;
     $('setup').style.display='none';
     $('sheetCard').style.display='none';
     $('quizCard').style.display='';
@@ -148,6 +153,7 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
 
   function render(){
     var q=pool[idx]; answered=false; sel=[];
+    savePos();
     $('qtype').textContent = q.type;
     $('qsrc').textContent = q.ch + ' · 第' + q.num + '题';
     $('qidx').textContent = (idx+1)+' / '+pool.length;
