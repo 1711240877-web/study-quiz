@@ -93,6 +93,7 @@ ul.opts li.rightopt{color:#12a150;font-weight:700}
     <div class="bar"><i id="barfill" style="width:0%"></i></div>
     <div class="stats"><span>总进度 <b id="stProg">0/0</b></span><span>正确率 <b id="stAcc">—</b></span><span>错题 <b id="stWrong">0</b></span></div>
     <div style="margin-top:12px"><span class="link" id="sheetBtn">📖 答案速查表（全部110题）</span> &nbsp;|&nbsp; <span class="link" id="resetBtn">清空全部记录</span></div>
+    <div style="margin-top:6px;font-size:12px;color:#64718a"><label style="cursor:pointer"><input type="checkbox" id="autoChk"> ✅ 答对自动下一题（约 1 秒后）</label></div>
   </div>
 
   <div class="card" id="sheetCard" style="display:none">
@@ -289,6 +290,10 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
 
   var list = [], idx = 0, answered = false, revealed = false;
   var POSKEY='english_pos';
+
+  var AUTO=(function(){ try{ return (localStorage.getItem('quiz_auto')||'1')!=='0'; }catch(e){ return true; } })();
+  var autoT=null;
+  function autoNext(){ if(!AUTO) return; clearTimeout(autoT); autoT=setTimeout(function(){ if(idx<list.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitToMenu(); } }, 1200); }
   function savePos(){ try{ localStorage.setItem(POSKEY, JSON.stringify({set:curSet, idx:idx, ts:Date.now()})); }catch(e){} }
 
   // 兼容旧记录：没有 wrong/streak 字段的补上
@@ -347,7 +352,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
 
   function render(){
     var it = list[idx];
-    savePos();
+    savePos(); clearTimeout(autoT);
     answered = false; revealed = false;
     $('qtype').textContent = it.kind==='vocab' ? '词汇单选' : (it.dir==='c2e' ? '翻译 · 中译英' : '翻译 · 英译中');
     $('qsrc').textContent = it.kind==='vocab' ? ('专项练习'+it.src) : ('专项练习5');
@@ -413,6 +418,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
       + '<div class="k">中文意思：'+esc(it.hint)+'</div>'
       + (EX[it.id]?'<div class="exp">💡 解析：'+esc(EX[it.id])+'</div>':'')
       + streakNote(it) + '</div>';
+    if(ok) autoNext();
   }
 
   // 记录一次作答；错题需连续答对 3 次才移出错题本
@@ -499,6 +505,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
         };
       });
     }
+    if(ok) autoNext();
     refreshStats();
   }
 
@@ -539,6 +546,8 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     d.onclick=function(){ setList(p.set, p.idx); };
     cont.insertBefore(d, cont.firstChild);
   })();
+
+  (function(){ var c=$('autoChk'); if(c){ c.checked=AUTO; c.onchange=function(){ AUTO=this.checked; try{ localStorage.setItem('quiz_auto', AUTO?'1':'0'); }catch(e){} }; } })();
 
   $('submitBtn').onclick = submit;
   $('skipBtn').onclick = function(){
