@@ -76,6 +76,7 @@ h1{font-size:19px;margin:4px 0 2px}
     <div class="bar"><i id="barfill" style="width:0%"></i></div>
     <div class="stats"><span>总进度 <b id="stProg">0/0</b></span><span>正确率 <b id="stAcc">—</b></span><span>错题 <b id="stWrong">0</b></span></div>
     <div style="margin-top:12px"><span class="link" id="sheetBtn">📖 答案速查表</span> &nbsp;|&nbsp; <span class="link" id="resetBtn">清空全部记录</span></div>
+    <div style="margin-top:6px;font-size:12px;color:#64718a"><label style="cursor:pointer"><input type="checkbox" id="autoChk"> ✅ 答对自动下一题（约 1 秒后）</label></div>
     <details id="symBox" style="margin-top:10px;border-top:1px dashed #dbe3f0;padding-top:8px">
       <summary style="cursor:pointer;color:#2563eb;font-size:13px;font-weight:600">📘 符号看不懂？P / F / A / i / n 和 (P/F,i,n) 都在这（点开）</summary>
       <div style="font-size:12.5px;line-height:1.8;color:#3c4657;margin-top:6px">
@@ -131,6 +132,10 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
   function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='ch') return meta.ch; return ''; }
   function poolFor(meta){ if(!meta) return []; if(meta.type==='all') return Q.slice(); if(meta.type==='ch') return Q.filter(function(q){return q.ch===meta.ch}); if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
   function savePos(){ if(!curMeta) return; try{ localStorage.setItem(POSKEY, JSON.stringify({meta:curMeta, idx:idx, ts:Date.now()})); }catch(e){} }
+
+  var AUTO=(function(){ try{ return (localStorage.getItem('quiz_auto')||'1')!=='0'; }catch(e){ return true; } })();
+  var autoT=null;
+  function autoNext(){ if(!AUTO) return; clearTimeout(autoT); autoT=setTimeout(function(){ if(idx<pool.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitMenu(); } }, 1200); }
   var R=(function(){try{return JSON.parse(localStorage.getItem(KEY)||'{}')}catch(e){return {}}})();
   function save(){try{localStorage.setItem(KEY,JSON.stringify(R))}catch(e){}}
   function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
@@ -172,7 +177,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
 
   function render(){
     var q=pool[idx]; answered=false; sel=[];
-    savePos();
+    savePos(); clearTimeout(autoT);
     $('qtype').textContent = q.type;
     $('qsrc').textContent = q.ch + ' · 第' + q.num + '题';
     $('qidx').textContent = (idx+1)+' / '+pool.length;
@@ -256,6 +261,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
       + '<div class="k" style="margin-top:6px">✅ 正确答案</div><div class="v">'+esc(q.type==='判断'?q.ans:curAns)+(q.ansText?' '+esc(q.ansText):'')+'</div>'
       + (ok?'':'<div class="k">你选的：'+esc(v)+'</div>') + (q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'') + extra + '</div>';
     refreshStats();
+    if(ok) autoNext();
   }
 
   function judgeMulti(v){
@@ -272,6 +278,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
       + (q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'')
       + (extra?'<div class="k" style="margin-top:6px">'+extra+'</div>':'')
       + '</div>';
+    if(ok) autoNext();
   }
 
   function normFill(s){ return String(s||'').replace(/\s+/g,'').replace(/％/g,'%').replace(/．/g,'.').toLowerCase(); }
@@ -351,6 +358,8 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
   $('sheetBtn').onclick=function(){ $('setup').style.display='none'; $('sheetCard').style.display=''; buildSheet(); window.scrollTo(0,0); };
   $('sheetBack').onclick=function(){ $('sheetCard').style.display='none'; $('setup').style.display=''; };
 
+
+  (function(){ var c=$('autoChk'); if(c){ c.checked=AUTO; c.onchange=function(){ AUTO=this.checked; try{ localStorage.setItem('quiz_auto', AUTO?'1':'0'); }catch(e){} }; } })();
   buildModes(); refreshStats();
 })();
 </script>
