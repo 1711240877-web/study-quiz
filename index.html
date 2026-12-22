@@ -107,8 +107,9 @@ document.getElementById('impBtn').onclick=function(){
 };
 
 /* ---------- 标签切换：每个科目只加载一次，之后切换只是显示/隐藏，秒切 ---------- */
-var frames={}, loading={};
+var frames={}, loading={}, curFile='';
 function activate(file){
+  curFile=file;
   document.querySelectorAll('.tab').forEach(function(x){
     x.classList.toggle('on', x.getAttribute('data-f')===file);
   });
@@ -119,7 +120,7 @@ function activate(file){
     f=document.createElement('iframe');
     f.className='frame';
     f.src=file;
-    f.onload=function(){ f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } };
+    f.onload=function(){ if(curFile===file) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } };
     host.appendChild(f);
     frames[file]=f;
     // 显示“加载中”
