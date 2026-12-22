@@ -14,7 +14,8 @@ h1{font-size:16px;margin:0 0 8px}
 .tab span{display:block;font-size:10.5px;color:#7b8798;font-weight:400;margin-top:2px}
 .tab.on{background:#2563eb;color:#fff;border-color:#2563eb}
 .tab.on span{color:#cfe0ff}
-.frame{width:100%;height:calc(100vh - 120px);border:0;display:block;background:#eef2f7}
+.frame{width:100%;height:calc(100vh - 120px);border:0;display:none;background:#eef2f7}
+.loading{position:absolute;left:0;right:0;text-align:center;color:#8d99aa;font-size:13px;padding-top:30px}
 .mini-actions{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:7px;font-size:11.5px;color:#7b8798}
 .mini-actions .lnk{color:#2563eb;cursor:pointer;text-decoration:underline;white-space:nowrap;padding:2px 4px}
 #bkModal{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:99;align-items:center;justify-content:center;padding:14px}
@@ -32,8 +33,8 @@ h1{font-size:16px;margin:0 0 8px}
 <div class="top">
   <h1>📚 期末刷题中心（英语 · 财务管理 · 成本会计 · 近代史）</h1>
   <div class="tabs">
-    <div class="tab on" data-f="english.html">大学英语 I<span>专项练习 1–5 · 110 题</span></div>
-    <div class="tab" data-f="caiwu.html">财务管理<span>知到作业 · 325 题</span></div>
+    <div class="tab" data-f="english.html">大学英语 I<span>专项练习 1–5 · 110 题</span></div>
+    <div class="tab" data-f="caiwu.html">财务管理<span>348 题 · 含计算/案例</span></div>
     <div class="tab" data-f="chengben.html">成本会计<span>学习通作业 · 265 题</span></div>
     <div class="tab" data-f="his.html">中国近现代史<span>学习通 7 章 · 210 题</span></div>
   </div>
@@ -42,7 +43,7 @@ h1{font-size:16px;margin:0 0 8px}
     <span><span class="lnk" id="expBtn">📤 导出备份</span><span class="lnk" id="impBtn">📥 导入备份</span></span>
   </div>
 </div>
-<iframe class="frame" id="fr" src="english.html"></iframe>
+<div id="frameHost"></div>
 
 <div id="bkModal">
   <div class="box">
@@ -88,7 +89,7 @@ document.getElementById('bkOk').onclick=function(){
 };
 document.getElementById('expBtn').onclick=function(){
   var s=JSON.stringify(collect());
-  openModal('导出备份（长按文本框全选复制，自己发给自己保存）', s, '这段文字就是你的答题记录+错题本。下次进来若记录没了，点「导入备份」把它粘贴回来即可。');
+  openModal('导出备份（长按文本框全选复制，自己发给自己保存）', s, '这段文字就是你的答题记录+错题本。');
 };
 document.getElementById('impBtn').onclick=function(){
   openModal('导入备份（把之前导出的文字粘贴到下面，再点确定）','', '导入后会覆盖当前记录。');
@@ -99,19 +100,41 @@ document.getElementById('impBtn').onclick=function(){
         if(KEYS.indexOf(k)>=0 && o[k]) localStorage.setItem(k, JSON.stringify(o[k]));
       });
       refreshStats();
-      try{ var fr=document.getElementById('fr'); fr.contentWindow.location.reload(); }catch(e){}
+      Object.keys(frames).forEach(function(k){ try{ frames[k].contentWindow.location.reload(); }catch(e){} });
       alert('导入成功');
     }catch(e){ alert('备份文字格式不对：'+e.message); }
   };
 };
 
+/* ---------- 标签切换：每个科目只加载一次，之后切换只是显示/隐藏，秒切 ---------- */
+var frames={}, loading={};
+function activate(file){
+  document.querySelectorAll('.tab').forEach(function(x){
+    x.classList.toggle('on', x.getAttribute('data-f')===file);
+  });
+  var host=document.getElementById('frameHost');
+  [].forEach.call(host.children, function(f){ f.style.display='none'; });
+  var f=frames[file];
+  if(!f){
+    f=document.createElement('iframe');
+    f.className='frame';
+    f.src=file;
+    f.onload=function(){ f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } };
+    host.appendChild(f);
+    frames[file]=f;
+    // 显示“加载中”
+    var tip=document.createElement('div'); tip.className='loading'; tip.textContent='正在加载…'; host.appendChild(tip); loading[file]=tip;
+  } else {
+    f.style.display='block';
+  }
+  try{ localStorage.setItem('study_tab', file); }catch(e){}
+}
 document.querySelectorAll('.tab').forEach(function(t){
-  t.onclick=function(){
-    document.querySelectorAll('.tab').forEach(function(x){x.classList.remove('on')});
-    t.classList.add('on');
-    document.getElementById('fr').src=t.getAttribute('data-f');
-  };
+  t.onclick=function(){ activate(t.getAttribute('data-f')); };
 });
+var initFile='english.html';
+try{ var st=localStorage.getItem('study_tab'); if(st && document.querySelector('.tab[data-f="'+st+'"]')) initFile=st; }catch(e){}
+activate(initFile);
 refreshStats();
 </script>
 </body>
