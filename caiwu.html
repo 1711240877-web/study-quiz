@@ -161,7 +161,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     add('全部（考试范围）', Q.length+' 题', function(){ start(Q.slice(), {type:'all'}) });
     add('🎯 模拟考试（按考试题型）', '单选10·多选10·判断10·计算3·案例2', function(){
       var s1=Q.filter(function(q){return q.type==='单选'}), m1=Q.filter(function(q){return q.type==='多选'}), j1=Q.filter(function(q){return q.type==='判断'}), c1=Q.filter(function(q){return q.type==='计算'}), a1=Q.filter(function(q){return q.type==='案例'});
-      shuffleArr(s1); shuffleArr(m1); shuffleArr(j1);
+      shuffleArr(s1); shuffleArr(m1); shuffleArr(j1); shuffleArr(c1); shuffleArr(a1);
       var list=s1.slice(0,10).concat(m1.slice(0,10), j1.slice(0,10), c1.slice(0,3), a1.slice(0,2));
       if(!list.length){ alert('题库里还没有题'); return; }
       var ids=list.map(function(q){return q.id});
