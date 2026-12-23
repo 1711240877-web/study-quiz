@@ -271,6 +271,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     if(ok){ if(r.wrong){ r.streak++; if(r.streak>=3){ r.wrong=false; r.cleared=1; } } r.ok=1; }
     else { r.wrong=true; r.streak=0; r.ok=0; }
     R[q.id]=r; save(); refreshStats();
+    if(!ok){ pool.push(q); }   /* 答错：把这道题再排到队尾，直到答对才不再出现 */
     return r;
   }
 
