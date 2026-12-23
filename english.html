@@ -439,6 +439,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     R[it.id] = rec;
     save();
     refreshStats();
+    if(!ok){ list.push(it); }   /* 答错：把这道题再排到队尾，直到答对才不再出现 */
     // 错题重练模式下：还留在错题本的题，放回队尾继续练（连对3次前不放出来）
     if(curSet === 'wrong' && rec.wrong && ok){
       list.push(it);
