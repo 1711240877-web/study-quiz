@@ -89,6 +89,7 @@ ul.opts li.rightopt{color:#12a150;font-weight:700}
       <div class="mode" data-set="s4"><b>练习4</b><span>词汇 20题</span></div>
       <div class="mode" data-set="s5"><b>练习5</b><span>翻译 30题</span></div>
       <div class="mode wrongmode" data-set="wrong"><b>错题重练</b><span id="wrongcount">0 题</span></div>
+      <div class="mode" data-set="due"><b>🧠 记忆复习</b><span id="duecount">0 题</span></div>
     </div>
     <div class="bar"><i id="barfill" style="width:0%"></i></div>
     <div class="stats"><span>总进度 <b id="stProg">0/0</b></span><span>正确率 <b id="stAcc">—</b></span><span>错题 <b id="stWrong">0</b></span></div>
@@ -337,6 +338,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     else if(name==='s4') list = vocab.filter(function(v){return v.src===4;});
     else if(name==='s5') list = trans.slice();
     else if(name==='wrong') list = vocab.concat(trans).filter(function(x){ return R[x.id] && R[x.id].wrong; });
+    else if(name==='due') list = vocab.concat(trans).filter(function(x){ var r=R[x.id]; return r && r.due && r.due<=Date.now(); });
     idx = at || 0;
     if(!list.length){ alert('这个分类里没有题目（错题本是空的）'); return; }
     if(idx >= list.length) idx = 0;
@@ -435,6 +437,10 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
       rec.streak = 0;
       rec.ok = 0;
     }
+    var __lv=(rec.lv||0);
+    if(ok){ __lv=Math.min(__lv+1,5); } else { __lv=0; }
+    rec.lv=__lv;
+    rec.due=Date.now()+ [0,1,2,4,7,15][__lv]*86400000;   /* 记忆等级与到期时间 */
     rec.t = Date.now();
     R[it.id] = rec;
     save();
@@ -525,6 +531,8 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     $('stAcc').textContent = done? (Math.round(ok/done*100)+'%') : '—';
     $('stWrong').textContent = wrong;
     $('wrongcount').textContent = wrong+' 题';
+    var __dc = vocab.concat(trans).filter(function(x){ var r=R[x.id]; return r && r.due && r.due<=Date.now(); }).length;
+    if($('duecount')) $('duecount').textContent = __dc+' 题';
     $('barfill').style.width = (done/total*100)+'%';
   }
 
