@@ -70,6 +70,15 @@ h1{font-size:19px;margin:4px 0 2px}
 .pre{white-space:pre-wrap}
 .selfeval{display:flex;gap:8px;margin-top:10px;flex-wrap:wrap}
 .pill{font-size:13px;padding:7px 12px;border-radius:20px;background:#fff;border:1px solid #cfd9e8;cursor:pointer}
+
+.sechead{grid-column:1/-1;font-size:12px;color:#7b8798;margin:8px 2px 2px}
+.bigchap{grid-column:1/-1;border:1px solid #e2e8f4;border-radius:12px;padding:10px 12px;background:#f4f7fc;cursor:pointer}
+.bigchap .bctitle{display:flex;justify-content:space-between;align-items:center;font-size:13.5px;font-weight:600}
+.bigchap .bctitle span{font-size:11px;color:#7b8798;font-weight:400}
+.bigchap .chips{display:none;flex-wrap:wrap;gap:6px;margin-top:8px}
+.bigchap.open .chips{display:flex}
+.chip{font-size:12px;padding:6px 10px;border-radius:16px;background:#fff;border:1px solid #cfd9e8;color:#2563eb}
+.chip.all{background:#e8f0ff;border-color:#a9c6ff}
 </style>
 </head>
 <body>
@@ -116,8 +125,8 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
   var Q = window.QUESTIONS, $ = function(id){return document.getElementById(id)};
   var KEY='cost_records_v1';
   var POSKEY='cost_pos', curMeta=null;
-  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='due') return '记忆复习'; if(meta.type==='ch') return meta.ch; return ''; }
-  function poolFor(meta){ if(!meta) return []; if(meta.type==='due') return Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); }); if(meta.type==='all') return Q.slice(); if(meta.type==='ch') return Q.filter(function(q){return q.ch===meta.ch}); if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
+  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='due') return '记忆复习'; if(meta.type==='ch') return meta.ch + (meta.from!=null ? ' 第'+(Math.floor(meta.from/20)+1)+'组' : ''); return ''; }
+  function poolFor(meta){ if(!meta) return []; if(meta.type==='due') return Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); }); if(meta.type==='all') return Q.slice(); if(meta.type==='ch'){ var __a=Q.filter(function(q){return q.ch===meta.ch}); if(meta.from!=null) __a=__a.slice(meta.from,meta.to); return __a; } if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
   function savePos(){ if(!curMeta) return; try{ localStorage.setItem(POSKEY, JSON.stringify({meta:curMeta, idx:idx, ts:Date.now()})); }catch(e){} }
 
   var AUTO=(function(){ try{ return (localStorage.getItem('quiz_auto')||'1')!=='0'; }catch(e){ return true; } })();
@@ -135,28 +144,61 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
 
   function buildModes(){
     var m=$('modes'); m.innerHTML='';
-    function add(label,sub,fn,cls){
-      var d=document.createElement('div'); d.className='mode'+(cls?' '+cls:'');
-      d.innerHTML='<b>'+label+'</b><span>'+sub+'</span>'; d.onclick=fn; m.appendChild(d);
+    function mk(cls,html,fn){ var d=document.createElement('div'); d.className=cls; d.innerHTML=html; if(fn) d.onclick=fn; m.appendChild(d); return d; }
+
+    try{ var __p=JSON.parse(localStorage.getItem(POSKEY)||'null'); if(__p&&__p.meta){ var __pl=poolFor(__p.meta); if(__pl.length && __p.idx>=0 && __p.idx<__pl.length){ mk('mode', '<b>⏯ 继续上次：'+metaName(__p.meta)+'</b><span>第 '+(__p.idx+1)+' / '+__pl.length+' 题</span>', function(){ start(__pl.slice(), __p.meta, __p.idx); }); } } }catch(e){}
+
+    mk('mode', '<b>全部</b><span>'+Q.length+' 题</span>', function(){ start(Q.slice(), {type:'all'}); });
+
+    if(Q.some(function(q){return q.type==='计算'||q.type==='案例'})){
+      mk('mode', '<b>🎯 模拟考试</b><span>单选10·多选10·判断10·计算3·案例2</span>', function(){
+        var s1=Q.filter(function(q){return q.type==='单选'}), m1=Q.filter(function(q){return q.type==='多选'}), j1=Q.filter(function(q){return q.type==='判断'}), c1=Q.filter(function(q){return q.type==='计算'}), a1=Q.filter(function(q){return q.type==='案例'});
+        shuffleArr(s1); shuffleArr(m1); shuffleArr(j1); shuffleArr(c1); shuffleArr(a1);
+        var list=s1.slice(0,10).concat(m1.slice(0,10), j1.slice(0,10), c1.slice(0,3), a1.slice(0,2));
+        if(!list.length){ alert('题库里还没有题'); return; }
+        var ids=list.map(function(q){return q.id});
+        start(list, {type:'mock', ids:ids}, 0);
+      });
     }
-    try{ var __p=JSON.parse(localStorage.getItem(POSKEY)||'null'); if(__p&&__p.meta){ var __pl=poolFor(__p.meta); if(__pl.length && __p.idx>=0 && __p.idx<__pl.length){ add('⏯ 继续上次：'+metaName(__p.meta), '第 '+(__p.idx+1)+' / '+__pl.length+' 题', function(){ start(__pl.slice(), __p.meta, __p.idx); }); } } }catch(e){}
-    add('全部（考试范围）', Q.length+' 题', function(){ start(Q.slice(), {type:'all'}) });
-    CHS.forEach(function(ch){
-      var n=Q.filter(function(q){return q.ch===ch}).length;
-      add(ch, n+' 题', function(){ start(Q.filter(function(q){return q.ch===ch}), {type:'ch', ch:ch}) });
-    });
+
     var due=Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); });
-    add('🧠 记忆复习（今日到期）', due.length+' 题', function(){
+    mk('mode', '<b>🧠 记忆复习</b><span>今日到期 '+due.length+' 题</span>', function(){
       var dd=Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); });
       if(!dd.length){ alert('今天没有到期的题～'); return; }
       start(dd.slice(), {type:'due'}, 0);
     });
+
     var wc=Object.keys(R).filter(function(k){return R[k].wrong}).length;
-    add('错题重练', wc+' 题', function(){
+    mk('mode wrongmode', '<b>错题重练</b><span>'+wc+' 题</span>', function(){
       var list=Q.filter(function(q){return R[q.id]&&R[q.id].wrong});
       if(!list.length){ alert('错题本是空的'); return; }
       start(list, {type:'wrong'});
-    }, 'wrongmode');
+    });
+
+    var head=document.createElement('div'); head.className='sechead'; head.textContent='按章节练习（大题可点开分组）'; m.appendChild(head);
+
+    CHS.forEach(function(ch){
+      var list=Q.filter(function(q){return q.ch===ch}), n=list.length;
+      if(n<=20){ mk('mode', '<b>'+ch+'</b><span>'+n+' 题</span>', function(){ start(list.slice(), {type:'ch', ch:ch}); }); return; }
+      var wrap=document.createElement('div'); wrap.className='bigchap';
+      wrap.innerHTML='<div class="bctitle"><b>'+ch+'</b><span>'+n+' 题 · 点开分组</span></div>';
+      var chips=document.createElement('div'); chips.className='chips';
+      for(var s0=0; s0<n; s0+=20){
+        (function(s0){
+          var part=list.slice(s0, s0+20);
+          var c=document.createElement('span'); c.className='chip';
+          c.textContent='第'+(Math.floor(s0/20)+1)+'组 '+(s0+1)+'–'+(s0+part.length);
+          c.onclick=function(e){ e.stopPropagation(); start(part.slice(), {type:'ch', ch:ch, from:s0, to:s0+part.length}); };
+          chips.appendChild(c);
+        })(s0);
+      }
+      var ac=document.createElement('span'); ac.className='chip all'; ac.textContent='全部 '+n+' 题';
+      ac.onclick=function(e){ e.stopPropagation(); start(list.slice(), {type:'ch', ch:ch}); };
+      chips.appendChild(ac);
+      wrap.appendChild(chips);
+      wrap.onclick=function(){ wrap.classList.toggle('open'); };
+      m.appendChild(wrap);
+    });
   }
 
   function start(list, meta, at){
