@@ -127,6 +127,24 @@ document.getElementById('impBtn').onclick=function(){
 };
 
 /* ---------- 标签切换：每个科目只加载一次，之后切换只是显示/隐藏，秒切 ---------- */
+
+var ALLFILES=['caiwu.html','chengben.html','english.html','his.html'];
+function preloadOthers(except){
+  ALLFILES.forEach(function(fn, i){
+    if(fn===except || frames[fn]) return;
+    setTimeout(function(){
+      if(frames[fn]) return;
+      var fr=document.createElement('iframe');
+      fr.className='frame';
+      fr.src=fn;
+      fr.style.display='none';
+      fr.onload=function(){ if(curFile===fn) fr.style.display='block'; };
+      document.getElementById('frameHost').appendChild(fr);
+      frames[fn]=fr;
+    }, 900*(i+1));
+  });
+}
+
 var frames={}, loading={}, curFile='';
 function activate(file){
   curFile=file;
@@ -141,7 +159,7 @@ function activate(file){
     f=document.createElement('iframe');
     f.className='frame';
     f.src=file;
-    f.onload=function(){ if(curFile===file) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } };
+    f.onload=function(){ if(curFile===file) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } preloadOthers(file); };
     host.appendChild(f);
     frames[file]=f;
     // 显示“加载中”
