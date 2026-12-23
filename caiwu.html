@@ -134,8 +134,8 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
   var Q = window.QUESTIONS, $ = function(id){return document.getElementById(id)};
   var KEY='fmq_records_v1';
   var POSKEY='fmq_pos', curMeta=null;
-  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='mock') return '模拟考试'; if(meta.type==='ch') return meta.ch; return ''; }
-  function poolFor(meta){ if(!meta) return []; if(meta.type==='mock'){ var byid={}; Q.forEach(function(q){byid[q.id]=q}); var out=[]; (meta.ids||[]).forEach(function(i){ if(byid[i]) out.push(byid[i]); }); return out; } if(meta.type==='all') return Q.slice(); if(meta.type==='ch') return Q.filter(function(q){return q.ch===meta.ch}); if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
+  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='mock') return '模拟考试'; if(meta.type==='due') return '记忆复习'; if(meta.type==='ch') return meta.ch; return ''; }
+  function poolFor(meta){ if(!meta) return []; if(meta.type==='due') return Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); }); if(meta.type==='mock'){ var byid={}; Q.forEach(function(q){byid[q.id]=q}); var out=[]; (meta.ids||[]).forEach(function(i){ if(byid[i]) out.push(byid[i]); }); return out; } if(meta.type==='all') return Q.slice(); if(meta.type==='ch') return Q.filter(function(q){return q.ch===meta.ch}); if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
   function savePos(){ if(!curMeta) return; try{ localStorage.setItem(POSKEY, JSON.stringify({meta:curMeta, idx:idx, ts:Date.now()})); }catch(e){} }
 
   var AUTO=(function(){ try{ return (localStorage.getItem('quiz_auto')||'1')!=='0'; }catch(e){ return true; } })();
@@ -170,6 +170,12 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     CHS.forEach(function(ch){
       var n=Q.filter(function(q){return q.ch===ch}).length;
       add(ch, n+' 题', function(){ start(Q.filter(function(q){return q.ch===ch}), {type:'ch', ch:ch}) });
+    });
+    var due=Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); });
+    add('🧠 记忆复习（今日到期）', due.length+' 题', function(){
+      var dd=Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); });
+      if(!dd.length){ alert('今天没有到期的题～'); return; }
+      start(dd.slice(), {type:'due'}, 0);
     });
     var wc=Object.keys(R).filter(function(k){return R[k].wrong}).length;
     add('错题重练', wc+' 题', function(){
@@ -270,6 +276,9 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     if(r.streak===undefined) r.streak=0;
     if(ok){ if(r.wrong){ r.streak++; if(r.streak>=3){ r.wrong=false; r.cleared=1; } } r.ok=1; }
     else { r.wrong=true; r.streak=0; r.ok=0; }
+    var lv=(r.lv||0);
+    if(ok){ lv=Math.min(lv+1,5); } else { lv=0; }
+    r.lv=lv; r.due=Date.now()+ [0,1,2,4,7,15][lv]*86400000;   /* 记忆等级与下次到期时间：1/2/4/7/15天 */
     R[q.id]=r; save(); refreshStats();
     if(!ok){ pool.push(q); }   /* 答错：把这道题再排到队尾，直到答对才不再出现 */
     return r;
