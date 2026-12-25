@@ -166,7 +166,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
 
     try{ var __p=JSON.parse(localStorage.getItem(POSKEY)||'null'); if(__p&&__p.meta){ var __pl=poolFor(__p.meta); if(__pl.length && __p.idx>=0 && __p.idx<__pl.length){ mk('mode', '<b>⏯ 继续上次：'+metaName(__p.meta)+'</b><span>第 '+(__p.idx+1)+' / '+__pl.length+' 题</span>', function(){ start(__pl.slice(), __p.meta, __p.idx); }); } } }catch(e){}
 
-    mk('mode', '<b>全部</b><span>'+Q.length+' 题</span>', function(){ start(Q.slice(), {type:'all'}); });
+    mk('mode', '<b>全部</b><span>'+Q.length+' 题 · 已刷 '+Q.filter(function(q){return R[q.id]}).length+'</span>', function(){ start(Q.slice(), {type:'all'}); });
 
     if(Q.some(function(q){return q.type==='计算'||q.type==='案例'})){
       mk('mode', '<b>🎯 模拟考试</b><span>单选10·多选10·判断10·计算3·案例2</span>', function(){
@@ -195,17 +195,20 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
 
     var head=document.createElement('div'); head.className='sechead'; head.textContent='按章节练习（大题可点开分组）'; m.appendChild(head);
 
+    function doneOf(list){ var d=0,w=0; list.forEach(function(q){ var r=R[q.id]; if(r){ d++; if(r.wrong) w++; } }); return [d,w]; }
     CHS.forEach(function(ch){
       var list=Q.filter(function(q){return q.ch===ch}), n=list.length;
-      if(n<=20){ mk('mode', '<b>'+ch+'</b><span>'+n+' 题</span>', function(){ start(list.slice(), {type:'ch', ch:ch}); }); return; }
+      var dd=doneOf(list);
+      if(n<=20){ mk('mode', '<b>'+ch+'</b><span>'+n+' 题 · 已刷 '+dd[0]+(dd[1]?' · 错'+dd[1]:'')+'</span>', function(){ start(list.slice(), {type:'ch', ch:ch}); }); return; }
       var wrap=document.createElement('div'); wrap.className='bigchap';
-      wrap.innerHTML='<div class="bctitle"><b>'+ch+'</b><span>'+n+' 题 · 点开分组</span></div>';
+      wrap.innerHTML='<div class="bctitle"><b>'+ch+'</b><span>'+n+' 题 · 已刷 '+dd[0]+(dd[1]?' · 错'+dd[1]:'')+' · 点开分组</span></div>';
       var chips=document.createElement('div'); chips.className='chips';
       for(var s0=0; s0<n; s0+=20){
         (function(s0){
           var part=list.slice(s0, s0+20);
           var c=document.createElement('span'); c.className='chip';
-          c.textContent='第'+(Math.floor(s0/20)+1)+'组 '+(s0+1)+'–'+(s0+part.length);
+          var cd=doneOf(part);
+          c.textContent='第'+(Math.floor(s0/20)+1)+'组 '+(s0+1)+'–'+(s0+part.length)+' · '+cd[0]+'/'+part.length;
           c.onclick=function(e){ e.stopPropagation(); start(part.slice(), {type:'ch', ch:ch, from:s0, to:s0+part.length}); };
           chips.appendChild(c);
         })(s0);
@@ -304,17 +307,23 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     }
   }
 
+  function requeueSoon(q){
+    var gap=2+Math.floor(Math.random()*4);   /* 隔 2~5 题再出现 */
+    var at=Math.min(idx+gap, pool.length);
+    pool.splice(at,0,q);
+  }
+
   function rec(q, ok){
     var r=R[q.id]||{ok:1,wrong:false,streak:0};
     if(r.wrong===undefined) r.wrong=(r.ok===0);
     if(r.streak===undefined) r.streak=0;
-    if(ok){ if(r.wrong){ r.streak++; if(r.streak>=3){ r.wrong=false; r.cleared=1; } } r.ok=1; }
+    if(ok){ if(r.wrong){ r.streak++; if(r.streak>=2){ r.wrong=false; r.cleared=1; } } r.ok=1; }
     else { r.wrong=true; r.streak=0; r.ok=0; }
     var lv=(r.lv||0);
     if(ok){ lv=Math.min(lv+1,5); } else { lv=0; }
     r.lv=lv; r.due=Date.now()+ [0,1,2,4,7,15][lv]*86400000;   /* 记忆等级与下次到期时间：1/2/4/7/15天 */
     R[q.id]=r; save(); refreshStats();
-    if(!ok){ pool.push(q); }   /* 答错：把这道题再排到队尾，直到答对才不再出现 */
+    if(r.wrong){ requeueSoon(q); }   /* 答错或只对 1 次：隔 2~5 题再出来，连续对 2 次才过 */
     return r;
   }
 
@@ -334,8 +343,8 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     markBtns(q.type==='判断'?[q.ans]:[curAns]);
     var r=rec(q, ok);
     var extra='';
-    if(r.cleared){ extra='<div class="k" style="margin-top:6px">🎉 连续答对 3 次，已移出错题本</div>'; r.cleared=0; save(); }
-    else if(r.wrong){ extra='<div class="k" style="margin-top:6px">🔁 错题本：已连对 '+r.streak+'/3</div>'; }
+    if(r.cleared){ extra='<div class="k" style="margin-top:6px">🎉 连续答对 2 次，已移出错题本</div>'; r.cleared=0; save(); }
+    else if(r.wrong){ extra='<div class="k" style="margin-top:6px">🔁 错题本：已连对 '+r.streak+'/2</div>'; }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
       + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误')+'</div>'
       + '<div class="k" style="margin-top:6px">✅ 正确答案</div><div class="v">'+esc(q.type==='判断'?q.ans:curAns)+(q.ansText?' '+esc(q.ansText):'')+'</div>'
@@ -349,7 +358,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     var ok = (v===curAns);
     markBtns(curAns.split(''));
     var r=rec(q, ok);
-    var extra = r.cleared? '🎉 连续答对 3 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/3' : '');
+    var extra = r.cleared? '🎉 连续答对 2 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/2' : '');
     if(r.cleared){ r.cleared=0; save(); }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
       + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误')+'</div>'
@@ -381,7 +390,7 @@ window.QUESTIONS = [{"id": "3993660_1", "ch": "第1章 总论（1.1–1.4 全考
     });
     var ok = good===q.subs.length;
     var r=rec(q, ok);
-    var extra = r.cleared? '🎉 连续答对 3 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/3' : '');
+    var extra = r.cleared? '🎉 连续答对 2 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/2' : '');
     if(r.cleared){ r.cleared=0; save(); }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
       + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误（'+good+'/'+q.subs.length+' 空对）')+'</div>'
