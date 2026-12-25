@@ -424,13 +424,19 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
   }
 
   // 记录一次作答；错题需连续答对 3 次才移出错题本
+  function requeueSoon(it){
+    var gap=2+Math.floor(Math.random()*4);
+    var at=Math.min(idx+gap, list.length);
+    list.splice(at,0,it);
+  }
+
   function saveRec(it, ok){
     var rec = R[it.id] || {ok:1, wrong:false, streak:0};
     if(rec.wrong === undefined) rec.wrong = (rec.ok===0);
     if(rec.streak === undefined) rec.streak = 0;
 
     if(ok){
-      if(rec.wrong){ rec.streak++; if(rec.streak >= 3){ rec.wrong = false; rec.streak = 3; rec.cleared = 1; } }
+      if(rec.wrong){ rec.streak++; if(rec.streak >= 2){ rec.wrong = false; rec.streak = 2; rec.cleared = 1; } }
       rec.ok = 1;
     } else {
       rec.wrong = true;
@@ -445,11 +451,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     R[it.id] = rec;
     save();
     refreshStats();
-    if(!ok){ list.push(it); }   /* 答错：把这道题再排到队尾，直到答对才不再出现 */
-    // 错题重练模式下：还留在错题本的题，放回队尾继续练（连对3次前不放出来）
-    if(curSet === 'wrong' && rec.wrong && ok){
-      list.push(it);
-    }
+    if(rec.wrong){ requeueSoon(it); }   /* 错题/只对1次：隔 2~5 题再出来，两连对才过 */
     return rec;
   }
 
@@ -457,10 +459,10 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
   function streakNote(it){
     var rec = R[it.id];
     if(!rec) return '';
-    if(rec.cleared){ rec.cleared = 0; save(); return '<div class="k" style="margin-top:6px">🎉 连续答对 3 次，已移出错题本</div>'; }
+    if(rec.cleared){ rec.cleared = 0; save(); return '<div class="k" style="margin-top:6px">🎉 连续答对 2 次，已移出错题本</div>'; }
     if(!rec.wrong) return '';
-    var left = 3 - rec.streak;
-    return '<div class="k" style="margin-top:6px">🔁 错题本：已连对 <b>'+rec.streak+'/3</b>，再对 '+left+' 次就移出错题本</div>';
+    var left = 2 - rec.streak;
+    return '<div class="k" style="margin-top:6px">🔁 错题本：已连对 <b>'+rec.streak+'/2</b>，再对 '+left+' 次就移出错题本</div>';
   }
 
   function submit(){
@@ -518,6 +520,32 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
 
   function esc(s){ return String(s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]}); }
 
+
+  function poolOf(name){
+    if(name==='all') return vocab.concat(trans);
+    if(name==='vocab') return vocab.slice();
+    if(name==='trans') return trans.filter(function(t){return t.dir==='c2e';});
+    if(name==='trans2') return trans.filter(function(t){return t.dir==='e2c';});
+    if(name==='s1') return vocab.filter(function(v){return v.src===1;});
+    if(name==='s2') return vocab.filter(function(v){return v.src===2;});
+    if(name==='s3') return vocab.filter(function(v){return v.src===3;});
+    if(name==='s4') return vocab.filter(function(v){return v.src===4;});
+    if(name==='s5') return trans.slice();
+    if(name==='wrong') return vocab.concat(trans).filter(function(x){ return R[x.id] && R[x.id].wrong; });
+    if(name==='due') return vocab.concat(trans).filter(function(x){ var r=R[x.id]; return r && r.due && r.due<=Date.now(); });
+    return [];
+  }
+  function markProgress(){
+    document.querySelectorAll('.mode[data-set]').forEach(function(m){
+      var set=m.getAttribute('data-set');
+      if(set==='wrong'||set==='due') return;
+      var arr=poolOf(set); var d=arr.filter(function(x){return R[x.id]}).length;
+      var sp=m.querySelector('span'); if(!sp) return;
+      var base=(sp.getAttribute('data-base')||sp.textContent).replace(/ · 已刷.*$/,'');
+      sp.setAttribute('data-base', base);
+      sp.textContent=base+' · 已刷 '+d+'/'+arr.length;
+    });
+  }
   function refreshStats(){
     var ids = {};
     vocab.concat(trans).forEach(function(x){ ids[x.id]=1; });
@@ -534,6 +562,7 @@ window.QUIZ_DATA.explain = {"v1": "句意为“尚未最终确定”，definitel
     var __dc = vocab.concat(trans).filter(function(x){ var r=R[x.id]; return r && r.due && r.due<=Date.now(); }).length;
     if($('duecount')) $('duecount').textContent = __dc+' 题';
     $('barfill').style.width = (done/total*100)+'%';
+    try{ markProgress(); }catch(e){}
   }
 
   // events
