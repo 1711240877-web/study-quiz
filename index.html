@@ -145,6 +145,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 
 <script>
 /* ---------- 科目配置 ---------- */
+var VER='7';
 var SUBS=[
   {f:'caiwu.html',  name:'财务管理',   n:311, key:'fmq_records_v1',        color:'#2563eb'},
   {f:'chengben.html',name:'成本会计',   n:265, key:'cost_records_v1',       color:'#059669'},
@@ -291,7 +292,7 @@ function activate(file, matcher, keepHidden){
   if(!f){
     f=document.createElement('iframe');
     f.className='frame';
-    f.src=file;
+    f.src=file+'?v='+VER;
     f.onload=function(){ if(curFile===file && !pendingHide[file]) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } preloadOthers(file); };
     host.appendChild(f);
     frames[file]=f;
