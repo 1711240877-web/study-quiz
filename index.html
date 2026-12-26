@@ -145,7 +145,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
 
 <script>
 /* ---------- 科目配置 ---------- */
-var VER='7';
+var VER='9';
 var SUBS=[
   {f:'caiwu.html',  name:'财务管理',   n:311, key:'fmq_records_v1',        color:'#2563eb'},
   {f:'chengben.html',name:'成本会计',   n:265, key:'cost_records_v1',       color:'#059669'},
@@ -251,15 +251,20 @@ function startMode(file, matcher){
       if(d && d.querySelectorAll('.mode').length){
         var ms=d.querySelectorAll('.mode'), hit=null;
         for(var i=0;i<ms.length;i++){ if((ms[i].innerText||'').indexOf(matcher)>=0){ hit=ms[i]; break; } }
-        if(hit) hit.click();
         clearInterval(iv);
-        reveal(file);
+        if(hit) hit.click();
+        var ok=false;
+        try{ ok = !!(d.getElementById('quizCard') && d.getElementById('quizCard').style.display!=='none'); }catch(e){}
+        if(ok){ reveal(file); }
+        else { pendingHide[file]=false; goHome(); alert('没有可练的题目'); }
         return;
       }
     }catch(e){}
-    if(++tries>100){ clearInterval(iv); reveal(file); }
+    if(++tries>100){ clearInterval(iv); pendingHide[file]=false; goHome(); }
   }, 300);
 }
+function goHome(){ $('quizview').style.display='none'; $('home').style.display='block'; buildSubrow(); refresh(); markGs(); }
+function wrongCountOf(file){ var s=subOf(file), R=loadR(s.key), n=0; Object.keys(R).forEach(function(k){ if(R[k]&&R[k].wrong) n++; }); return n; }
 function reveal(file){
   pendingHide[file]=false;
   if(curFile===file && frames[file]) frames[file].style.display='block';
@@ -330,15 +335,17 @@ document.querySelectorAll('.tcard').forEach(function(c){
   c.onclick=function(){
     var act=c.getAttribute('data-act');
     if(act==='precision') activate(curSub);
-    else if(act==='mock') activate(curSub, '模拟考试');
-    else if(act==='wrong') activate(curSub, '错题重练');
+    else if(act==='mock'){
+      if(curSub!=='caiwu.html'){ alert('这个科目没有模拟考试（目前只有财务管理有）'); return; }
+      activate(curSub, '模拟考试');
+    }
+    else if(act==='wrong'){
+      if(!wrongCountOf(curSub)){ alert('错题本是空的，先去刷题吧～'); return; }
+      activate(curSub, '错题重练');
+    }
   };
 });
-$('homeBtn').onclick=function(){
-  $('quizview').style.display='none';
-  $('home').style.display='block';
-  buildSubrow(); refresh(); markGs();
-};
+$('homeBtn').onclick=goHome;
 
 /* ---------- 备份 ---------- */
 function collect(){ var o={}; KEYS.forEach(function(k){ try{ var v=localStorage.getItem(k); if(v) o[k]=JSON.parse(v); }catch(e){} }); return o; }
