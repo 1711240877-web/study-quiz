@@ -213,6 +213,7 @@ $('gsOk').onclick=function(){
   var sel=document.querySelector('.gsitem.on');
   if(sel){ try{ localStorage.setItem('group_size', sel.getAttribute('data-n')); }catch(e){} }
   markGs(); closeSheet();
+  Object.keys(frames).forEach(function(k){ try{ frames[k].contentWindow.location.reload(); }catch(e){} });
 };
 document.querySelectorAll('.gsitem').forEach(function(el){
   el.onclick=function(){ document.querySelectorAll('.gsitem').forEach(function(x){x.classList.remove('on')}); el.classList.add('on'); };
@@ -275,7 +276,7 @@ function preloadOthers(except){
     }, 900*(i+1));
   });
 }
-function activate(file, matcher){
+function activate(file, matcher, keepHidden){
   curFile=file;
   try{ var hh=JSON.parse(localStorage.getItem('study_history')||'[]'); hh.push({f:file,t:Date.now()}); if(hh.length>60) hh=hh.slice(-60); localStorage.setItem('study_history', JSON.stringify(hh)); }catch(e){}
   try{ localStorage.setItem('study_sub', file); }catch(e){}
@@ -285,7 +286,7 @@ function activate(file, matcher){
   buildTabs();
   var host=$('frameHost');
   [].forEach.call(host.children, function(f){ f.style.display='none'; });
-  if(matcher) pendingHide[file]=true; else pendingHide[file]=false;
+  if(matcher) pendingHide[file]=true; else pendingHide[file]=!!keepHidden;
   var f=frames[file];
   if(!f){
     f=document.createElement('iframe');
@@ -296,10 +297,10 @@ function activate(file, matcher){
     frames[file]=f;
     var tip=document.createElement('div'); tip.className='loading'; tip.textContent='正在加载…'; host.appendChild(tip); loading[file]=tip;
   } else {
-    if(!matcher) f.style.display='block';
+    if(!matcher && !keepHidden) f.style.display='block';
   }
   if(matcher) startMode(file, matcher);
-  else {
+  else if(!keepHidden) {
     // 已在答题中的科目：如果上次停在题目里，回到菜单
     try{
       var d=f.contentDocument;
@@ -311,7 +312,19 @@ function activate(file, matcher){
 }
 
 /* ---------- 首页按钮 ---------- */
-$('randBtn').onclick=function(){ activate(curSub, '全部'); };
+$('randBtn').onclick=function(){
+  var file=curSub, GS=parseInt(localStorage.getItem('group_size')||'20',10)||20;
+  activate(file, null, true);
+  var tries=0;
+  var iv=setInterval(function(){
+    var f=frames[file]; if(!f){ if(++tries>150) clearInterval(iv); return; }
+    try{
+      var w=f.contentWindow;
+      if(w && typeof w.__randStart==='function'){ w.__randStart(GS); clearInterval(iv); reveal(file); return; }
+    }catch(e){}
+    if(++tries>150){ clearInterval(iv); reveal(file); }
+  }, 250);
+};
 document.querySelectorAll('.tcard').forEach(function(c){
   c.onclick=function(){
     var act=c.getAttribute('data-act');
