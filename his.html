@@ -159,7 +159,7 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
   var Q = window.QUESTIONS, $ = function(id){return document.getElementById(id)};
   var KEY='his_records_v1';
   var POSKEY='his_pos', curMeta=null;
-  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='due') return '记忆复习'; if(meta.type==='ch') return meta.ch + (meta.from!=null ? ' 第'+(Math.floor(meta.from/20)+1)+'组' : ''); return ''; }
+  function metaName(meta){ if(!meta) return ''; if(meta.type==='all') return '全部'; if(meta.type==='wrong') return '错题重练'; if(meta.type==='due') return '记忆复习'; if(meta.type==='ch') return meta.ch + (meta.from!=null ? ' 第'+(Math.floor(meta.from/(parseInt(localStorage.getItem('group_size')||'20',10)||20))+1)+'组' : ''); return ''; }
   function poolFor(meta){ if(!meta) return []; if(meta.type==='due') return Q.filter(function(q){ var r=R[q.id]; return r && r.due && r.due<=Date.now(); }); if(meta.type==='all') return Q.slice(); if(meta.type==='ch'){ var __a=Q.filter(function(q){return q.ch===meta.ch}); if(meta.from!=null) __a=__a.slice(meta.from,meta.to); return __a; } if(meta.type==='wrong') return Q.filter(function(q){return R[q.id]&&R[q.id].wrong}); return []; }
   function savePos(){ if(!curMeta) return; try{ localStorage.setItem(POSKEY, JSON.stringify({meta:curMeta, idx:idx, ts:Date.now()})); }catch(e){} }
 
@@ -178,6 +178,7 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
 
   function buildModes(){
     var m=$('modes'); m.innerHTML='';
+    var GS=parseInt(localStorage.getItem('group_size')||'20',10)||20;
     function mk(cls,html,fn){ var d=document.createElement('div'); d.className=cls; d.innerHTML=html; if(fn) d.onclick=fn; m.appendChild(d); return d; }
 
     try{ var __p=JSON.parse(localStorage.getItem(POSKEY)||'null'); if(__p&&__p.meta){ var __pl=poolFor(__p.meta); if(__pl.length && __p.idx>=0 && __p.idx<__pl.length){ mk('mode', '<b>⏯ 继续上次：'+metaName(__p.meta)+'</b><span>第 '+(__p.idx+1)+' / '+__pl.length+' 题</span>', function(){ start(__pl.slice(), __p.meta, __p.idx); }); } } }catch(e){}
@@ -215,16 +216,16 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
     CHS.forEach(function(ch){
       var list=Q.filter(function(q){return q.ch===ch}), n=list.length;
       var dd=doneOf(list);
-      if(n<=20){ mk('mode', '<b>'+ch+'</b><span>'+n+' 题 · 已刷 '+dd[0]+(dd[1]?' · 错'+dd[1]:'')+'</span>', function(){ start(list.slice(), {type:'ch', ch:ch}); }); return; }
+      if(n<=GS){ mk('mode', '<b>'+ch+'</b><span>'+n+' 题 · 已刷 '+dd[0]+(dd[1]?' · 错'+dd[1]:'')+'</span>', function(){ start(list.slice(), {type:'ch', ch:ch}); }); return; }
       var wrap=document.createElement('div'); wrap.className='bigchap';
       wrap.innerHTML='<div class="bctitle"><b>'+ch+'</b><span>'+n+' 题 · 已刷 '+dd[0]+(dd[1]?' · 错'+dd[1]:'')+' · 点开分组</span></div>';
       var chips=document.createElement('div'); chips.className='chips';
-      for(var s0=0; s0<n; s0+=20){
+      for(var s0=0; s0<n; s0+=GS){
         (function(s0){
-          var part=list.slice(s0, s0+20);
+          var part=list.slice(s0, s0+GS);
           var c=document.createElement('span'); c.className='chip';
           var cd=doneOf(part);
-          c.textContent='第'+(Math.floor(s0/20)+1)+'组 '+(s0+1)+'–'+(s0+part.length)+' · '+cd[0]+'/'+part.length;
+          c.textContent='第'+(Math.floor(s0/GS)+1)+'组 '+(s0+1)+'–'+(s0+part.length)+' · '+cd[0]+'/'+part.length;
           c.onclick=function(e){ e.stopPropagation(); start(part.slice(), {type:'ch', ch:ch, from:s0, to:s0+part.length}); };
           chips.appendChild(c);
         })(s0);
