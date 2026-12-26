@@ -79,6 +79,42 @@ h1{font-size:19px;margin:4px 0 2px}
 .bigchap.open .chips{display:flex}
 .chip{font-size:12px;padding:6px 10px;border-radius:16px;background:#fff;border:1px solid #cfd9e8;color:#2563eb}
 .chip.all{background:#e8f0ff;border-color:#a9c6ff}
+
+/* ===== 知到·随机练习 风格 ===== */
+body.quizmode{background:#fff}
+body.quizmode h1,body.quizmode .sub,body.quizmode .small{display:none}
+body.quizmode .wrap{padding:6px 16px 100px;max-width:none}
+body.quizmode #quizCard{box-shadow:none;border-radius:0;padding:0;background:#fff}
+.qbar{display:flex;align-items:center;justify-content:space-between;padding:4px 2px 12px;font-size:17px}
+.qback,.qprev{font-size:15px;color:#333;cursor:pointer}
+.qtitle{font-weight:600;font-size:17px}
+body.quizmode .qhead{margin-bottom:2px}
+body.quizmode .tag{background:#f2f4f8;color:#222;border-radius:22px;padding:6px 16px;font-size:14px;font-weight:600;margin-right:0}
+body.quizmode #qsrc{display:none}
+body.quizmode #qidx{font-size:18px;font-weight:700}
+body.quizmode .stem{font-size:19px;line-height:1.7;margin:14px 0 12px}
+body.quizmode .optbtn{display:flex;align-items:center;text-align:left;background:transparent;border:none;border-radius:0;padding:8px 0;font-size:17px;margin-bottom:2px;line-height:1.5}
+body.quizmode .optbtn b{display:inline-flex;width:46px;height:46px;align-items:center;justify-content:center;background:#f2f4f8;border-radius:12px;font-size:16px;font-weight:600;color:#333;margin-right:14px;flex:none}
+body.quizmode .optbtn.right b{background:#1fbf6b;color:#fff}
+body.quizmode .optbtn.wrong b{background:#ef4444;color:#fff}
+body.quizmode .optbtn.sel b{background:#2563eb;color:#fff}
+body.quizmode .optbtn.right,body.quizmode .optbtn.wrong,body.quizmode .optbtn.sel,body.quizmode .optbtn.dim{background:transparent;border:none}
+body.quizmode .optbtn.right{color:#0b7a45}
+body.quizmode .optbtn.wrong{color:#b91c1c}
+body.quizmode .optbtn.dim{opacity:.45}
+body.quizmode .ansbox{border-radius:14px}
+body.quizmode #answerArea .btn{width:100%;border-radius:22px;padding:15px;font-size:17px;background:#1a4ff0;margin-top:12px}
+body.quizmode .foot{background:#fff;border-top:none;padding:8px 16px calc(10px + env(safe-area-inset-bottom))}
+body.quizmode #prevBtn,body.quizmode #exitBtn{display:none}
+body.quizmode #nextBtn{flex:1;border-radius:22px;padding:15px;font-size:17px;background:#1a4ff0}
+
+.anspair{display:flex;gap:10px;background:#f5f7fb;border-radius:14px;padding:14px 8px;margin-top:10px;text-align:center}
+.anspair>div{flex:1}
+.anspair b{display:block;font-size:20px;color:#1fbf6b;font-weight:700}
+.anspair span{display:block;font-size:12px;color:#8b96a8;margin-top:4px}
+.ansbox.no .anspair>div:last-child b{color:#ef4444}
+body.quizmode .ansbox.ok, body.quizmode .ansbox.no{background:#fff;border:none}
+body.quizmode .judge.ok{color:#1fbf6b}
 </style>
 </head>
 <body>
@@ -95,6 +131,7 @@ h1{font-size:19px;margin:4px 0 2px}
   </div>
 
   <div class="card" id="quizCard" style="display:none">
+    <div class="qbar"><span class="qback" id="exitTop">‹ 返回</span><span class="qtitle">随机练习</span><span class="qprev" id="prevTop">上一题</span></div>
     <div class="qhead"><div><span class="tag" id="qtype"></span><span id="qsrc"></span></div><div id="qidx"></div></div>
     <div class="stem" id="stem"></div>
     <div id="answerArea"></div>
@@ -206,6 +243,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
 
   function start(list, meta, at){
     pool=list; curMeta=meta||null; idx=at||0;
+    document.body.classList.add('quizmode');
     $('setup').style.display='none';
     $('sheetCard').style.display='none';
     $('quizCard').style.display='';
@@ -234,25 +272,19 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
         var dl=LETTERS.charAt(i);
         var b=document.createElement('button'); b.className='optbtn'; b.setAttribute('data-l',dl);
         b.innerHTML='<b>'+dl+'.</b>'+esc(x.t);
-        if(q.type==='单选'){ b.onclick=function(){ if(answered)return; answered=true; judgeSingle(dl); }; }
-        else { b.onclick=function(){ if(answered)return; if(sel.indexOf(dl)>=0){sel.splice(sel.indexOf(dl),1);b.classList.remove('sel')} else {sel.push(dl);b.classList.add('sel')} }; }
+        b.onclick=function(){
+          if(answered) return;
+          if(q.type==='多选'){ if(sel.indexOf(dl)>=0){sel.splice(sel.indexOf(dl),1);b.classList.remove('sel')} else {sel.push(dl);b.classList.add('sel')} }
+          else { a.querySelectorAll('.optbtn').forEach(function(x){x.classList.remove('sel')}); sel=[dl]; b.classList.add('sel'); }
+        };
         a.appendChild(b);
       });
-      if(q.type==='多选'){
-        var sb=document.createElement('button'); sb.className='btn'; sb.textContent='提交答案';
-        sb.onclick=function(){
-          if(answered) return;
-          if(!sel.length){ alert('请至少选一项'); return; }
-          answered=true; judgeMulti(sel.slice().sort().join(''));
-        };
-        a.appendChild(sb);
-      }
     } else if(q.type==='判断'){
       curAns=q.ans;
       ['对','错'].forEach(function(v){
         var b=document.createElement('button'); b.className='optbtn'; b.setAttribute('data-l',v);
         b.innerHTML='<b>'+v+'</b>';
-        b.onclick=function(){ if(answered)return; answered=true; judgeSingle(v); };
+        b.onclick=function(){ if(answered)return; a.querySelectorAll('.optbtn').forEach(function(x){x.classList.remove('sel')}); sel=[v]; b.classList.add('sel'); };
         a.appendChild(b);
       });
     } else { // 填空 / 简答 主观题
@@ -286,6 +318,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
     var gap=2+Math.floor(Math.random()*4);   /* 隔 2~5 题再出现 */
     var at=Math.min(idx+gap, pool.length);
     pool.splice(at,0,q);
+    if($('nextBtn')) $('nextBtn').textContent=(q.type==='单选'||q.type==='多选'||q.type==='判断')?'提交':'下一题';
   }
 
   function rec(q, ok){
@@ -313,6 +346,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
   }
 
   function judgeSingle(v){
+    if($('nextBtn')) $('nextBtn').textContent='下一题';
     var q=pool[idx];
     var ok = (v===curAns);
     markBtns(q.type==='判断'?[q.ans]:[curAns]);
@@ -321,14 +355,16 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
     if(r.cleared){ extra='<div class="k" style="margin-top:6px">🎉 连续答对 2 次，已移出错题本</div>'; r.cleared=0; save(); }
     else if(r.wrong){ extra='<div class="k" style="margin-top:6px">🔁 错题本：已连对 '+r.streak+'/2</div>'; }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
-      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误')+'</div>'
-      + '<div class="k" style="margin-top:6px">✅ 正确答案</div><div class="v">'+esc(q.type==='判断'?q.ans:curAns)+(q.ansText?' '+esc(q.ansText):'')+'</div>'
-      + (ok?'':'<div class="k">你选的：'+esc(v)+'</div>') + (q.expl?'<div class="exp">💡 解析：'+esc(q.expl)+'</div>':'') + extra + '</div>';
+      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了')+'</div>'
+      + '<div class="anspair"><div><b>'+esc(q.type==='判断'?q.ans:curAns)+'</b><span>正确答案</span></div><div><b>'+esc(v)+'</b><span>你的答案</span></div></div>'
+      + (q.ansText?'<div class="k" style="margin-top:8px">'+esc(q.ansText)+'</div>':'')
+      + (q.expl?'<div class="exp">💡 解析：'+esc(q.expl)+'</div>':'') + extra + '</div>';
     refreshStats();
     if(ok) autoNext();
   }
 
   function judgeMulti(v){
+    if($('nextBtn')) $('nextBtn').textContent='下一题';
     var q=pool[idx];
     var ok = (v===curAns);
     markBtns(curAns.split(''));
@@ -336,9 +372,9 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
     var extra = r.cleared? '🎉 连续答对 2 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/2' : '');
     if(r.cleared){ r.cleared=0; save(); }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
-      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误')+'</div>'
-      + '<div class="k" style="margin-top:6px">✅ 正确答案</div><div class="v">'+esc(curAns)+'　'+esc(q.ansText||'')+'</div>'
-      + (ok?'':'<div class="k">你选的：'+esc(v)+'</div>')
+      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了')+'</div>'
+      + '<div class="anspair"><div><b>'+esc(curAns)+'</b><span>正确答案</span></div><div><b>'+esc(v)+'</b><span>你的答案</span></div></div>'
+      + (q.ansText?'<div class="k" style="margin-top:8px">'+esc(q.ansText)+'</div>':'')
       + (q.expl?'<div class="exp">💡 解析：'+esc(q.expl)+'</div>':'')
       + (extra?'<div class="k" style="margin-top:6px">'+extra+'</div>':'')
       + '</div>';
@@ -396,10 +432,21 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
     $('barfill').style.width=(done/Q.length*100)+'%';
   }
 
-  $('nextBtn').onclick=function(){ if(idx<pool.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitMenu(); } };
+  $('nextBtn').onclick=function(){
+    var q=pool[idx];
+    if(!answered && (q.type==='单选'||q.type==='多选'||q.type==='判断')){
+      if(!sel.length){ alert('请先选答案'); return; }
+      answered=true;
+      if(q.type==='多选'){ judgeMulti(sel.slice().sort().join('')); } else { judgeSingle(sel[0]); }
+      return;
+    }
+    if(idx<pool.length-1){ idx++; render(); } else { try{ localStorage.removeItem(POSKEY); }catch(e){} exitMenu(); }
+  };
   $('prevBtn').onclick=function(){ if(idx>0){ idx--; render(); } };
   $('exitBtn').onclick=exitMenu;
-  function exitMenu(){ $('quizCard').style.display='none'; $('foot').style.display='none'; $('setup').style.display=''; buildModes(); refreshStats(); }
+  if($('exitTop')) $('exitTop').onclick=exitMenu;
+  if($('prevTop')) $('prevTop').onclick=function(){ if(idx>0){ idx--; render(); } };
+  function exitMenu(){ document.body.classList.remove('quizmode'); $('quizCard').style.display='none'; $('foot').style.display='none'; $('setup').style.display=''; buildModes(); refreshStats(); }
   $('skipBtn').onclick=function(){ if(answered) return; answered=true; var q=pool[idx]; rec(q,false); revealAll(); };
   $('resetBtn').onclick=function(){ if(confirm('清空所有作答记录？')){ R={}; save(); refreshStats(); buildModes(); } };
 
