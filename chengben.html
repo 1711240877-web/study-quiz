@@ -278,7 +278,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
         b.onclick=function(){
           if(answered) return;
           if(q.type==='多选'){ if(sel.indexOf(dl)>=0){sel.splice(sel.indexOf(dl),1);b.classList.remove('sel')} else {sel.push(dl);b.classList.add('sel')} }
-          else { a.querySelectorAll('.optbtn').forEach(function(x){x.classList.remove('sel')}); sel=[dl]; b.classList.add('sel'); }
+          else { a.querySelectorAll('.optbtn').forEach(function(x){x.classList.remove('sel')}); sel=[dl]; b.classList.add('sel'); answered=true; judgeSingle(dl); }
         };
         a.appendChild(b);
       });
@@ -315,7 +315,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
       };
       a.appendChild(sb2);
     }
-    if($('nextBtn')) $('nextBtn').textContent=(q.type==='单选'||q.type==='多选'||q.type==='判断')?'提交':'下一题';
+    if($('nextBtn')) $('nextBtn').textContent=(q.type==='多选'||q.type==='判断')?'提交':'下一题';
   }
 
   function requeueSoon(q){
@@ -437,7 +437,7 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
 
   $('nextBtn').onclick=function(){
     var q=pool[idx];
-    if(!answered && (q.type==='单选'||q.type==='多选'||q.type==='判断')){
+    if(!answered && (q.type==='多选'||q.type==='判断')){
       if(!sel.length){ alert('请先选答案'); return; }
       answered=true;
       if(q.type==='多选'){ judgeMulti(sel.slice().sort().join('')); } else { judgeSingle(sel[0]); }
@@ -447,6 +447,18 @@ window.QUESTIONS = [{"id": "58821378_1", "ch": "第1章 总论（一）", "num":
   };
   $('prevBtn').onclick=function(){ if(idx>0){ idx--; render(); } };
   $('exitBtn').onclick=exitMenu;
+  /* 右滑下一题 / 左滑上一题 */
+  (function(){
+    var qc=$('quizCard'), sx=0, sy=0;
+    qc.addEventListener('touchstart',function(e){ var t=e.touches[0]; sx=t.clientX; sy=t.clientY; },{passive:true});
+    qc.addEventListener('touchend',function(e){
+      if(!document.body.classList.contains('quizmode')) return;
+      var t=e.changedTouches[0]; var dx=t.clientX-sx, dy=t.clientY-sy;
+      if(Math.abs(dx)>60 && Math.abs(dx)>Math.abs(dy)*1.5){
+        if(dx>0){ $('nextBtn').click(); } else if(idx>0){ idx--; render(); }
+      }
+    },{passive:true});
+  })();
   if($('exitTop')) $('exitTop').onclick=exitMenu;
   if($('prevTop')) $('prevTop').onclick=function(){ if(idx>0){ idx--; render(); } };
   function exitMenu(){ document.body.classList.remove('quizmode'); $('quizCard').style.display='none'; $('foot').style.display='none'; $('setup').style.display=''; buildModes(); refreshStats(); }
