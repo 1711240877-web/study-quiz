@@ -109,6 +109,9 @@ body.quizmode #nextBtn{flex:1;border-radius:22px;padding:15px;font-size:17px;bac
 .ansbox.no .anspair>div:last-child b{color:#ef4444}
 body.quizmode .ansbox.ok, body.quizmode .ansbox.no{background:#fff;border:none}
 body.quizmode .judge.ok{color:#1fbf6b}
+
+body.quizmode .exp{border-top:none;padding-top:0;margin-top:14px;font-size:15px;line-height:1.7;color:#333}
+body.quizmode .exp::before{content:'答案解析';display:block;font-weight:700;font-size:16px;color:#111;margin-bottom:6px}
 </style>
 </head>
 <body>
@@ -290,13 +293,13 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
       sb2.onclick=function(){ if(answered)return; answered=true; judgeFill(); };
       a.appendChild(sb2);
     }
+    if($('nextBtn')) $('nextBtn').textContent=(q.type==='单选'||q.type==='多选'||q.type==='判断')?'提交':'下一题';
   }
 
   function requeueSoon(q){
     var gap=2+Math.floor(Math.random()*4);   /* 隔 2~5 题再出现 */
     var at=Math.min(idx+gap, pool.length);
     pool.splice(at,0,q);
-    if($('nextBtn')) $('nextBtn').textContent=(q.type==='单选'||q.type==='多选'||q.type==='判断')?'提交':'下一题';
   }
 
   function rec(q, ok){
@@ -333,10 +336,10 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
     if(r.cleared){ extra='<div class="k" style="margin-top:6px">🎉 连续答对 2 次，已移出错题本</div>'; r.cleared=0; save(); }
     else if(r.wrong){ extra='<div class="k" style="margin-top:6px">🔁 错题本：已连对 '+r.streak+'/2</div>'; }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
-      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了')+'</div>'
+      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了，再接再厉哦')+'</div>'
       + '<div class="anspair"><div><b>'+esc(q.type==='判断'?q.ans:curAns)+'</b><span>正确答案</span></div><div><b>'+esc(v)+'</b><span>你的答案</span></div></div>'
       + (q.ansText?'<div class="k" style="margin-top:8px">'+esc(q.ansText)+'</div>':'')
-      + (q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'') + extra + '</div>';
+      + (q.explain?'<div class="exp">'+esc(q.explain)+'</div>':'') + extra + '</div>';
     refreshStats();
     if(ok) autoNext();
   }
@@ -350,10 +353,10 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
     var extra = r.cleared? '🎉 连续答对 2 次，已移出错题本' : (r.wrong? '🔁 错题本：已连对 '+r.streak+'/2' : '');
     if(r.cleared){ r.cleared=0; save(); }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
-      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了')+'</div>'
+      + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 恭喜，答对了':'❌ 答错了，再接再厉哦')+'</div>'
       + '<div class="anspair"><div><b>'+esc(curAns)+'</b><span>正确答案</span></div><div><b>'+esc(v)+'</b><span>你的答案</span></div></div>'
       + (q.ansText?'<div class="k" style="margin-top:8px">'+esc(q.ansText)+'</div>':'')
-      + (q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'')
+      + (q.explain?'<div class="exp">'+esc(q.explain)+'</div>':'')
       + (extra?'<div class="k" style="margin-top:6px">'+extra+'</div>':'')
       + '</div>';
     if(ok) autoNext();
@@ -383,15 +386,15 @@ window.QUESTIONS = [{"id": "h56681540_1", "ch": "（2026年）第一章 进入�
     if(r.cleared){ r.cleared=0; save(); }
     $('result').innerHTML='<div class="ansbox '+(ok?'ok':'no')+'">'
       + '<div class="judge '+(ok?'ok':'no')+'">'+(ok?'✅ 回答正确':'❌ 回答错误（'+good+'/'+q.subs.length+' 空对）')+'</div>'
-      + html + (q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'') + (extra?'<div class="k" style="margin-top:6px">'+extra+'</div>':'') + '</div>';
+      + html + (q.explain?'<div class="exp">'+esc(q.explain)+'</div>':'') + (extra?'<div class="k" style="margin-top:6px">'+extra+'</div>':'') + '</div>';
   }
 
   function revealAll(){
     var q=pool[idx];
     if(q.type==='填空'){
-      $('result').innerHTML='<div class="ansbox info"><div class="k">正确答案</div><div class="v">'+q.subs.map(function(s){return esc(s.k)+': '+esc(s.ans)}).join('<br>')+'</div>'+(q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'')+'</div>';
+      $('result').innerHTML='<div class="ansbox info"><div class="k">正确答案</div><div class="v">'+q.subs.map(function(s){return esc(s.k)+': '+esc(s.ans)}).join('<br>')+'</div>'+(q.explain?'<div class="exp">'+esc(q.explain)+'</div>':'')+'</div>';
     } else {
-      $('result').innerHTML='<div class="ansbox info"><div class="k">正确答案</div><div class="v">'+esc(q.type==='判断'?q.ans:curAns)+(q.ansText?' '+esc(q.ansText):'')+'</div>'+(q.explain?'<div class="exp">💡 解析：'+esc(q.explain)+'</div>':'')+'</div>';
+      $('result').innerHTML='<div class="ansbox info"><div class="k">正确答案</div><div class="v">'+esc(q.type==='判断'?q.ans:curAns)+(q.ansText?' '+esc(q.ansText):'')+'</div>'+(q.explain?'<div class="exp">'+esc(q.explain)+'</div>':'')+'</div>';
       markBtns(q.type==='判断'?[q.ans]:curAns.split(''));
     }
   }
