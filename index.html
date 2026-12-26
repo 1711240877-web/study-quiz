@@ -157,7 +157,7 @@ document.querySelectorAll('.gopt').forEach(function(el){
 
 /* ---------- 答题视图 / iframe ---------- */
 var ALLFILES=SUBS.map(function(s){return s.f;});
-var frames={}, loading={}, curFile='';
+var frames={}, loading={}, curFile='', pendingHide={};
 
 function buildTabs(){
   var t=$('tabs'); t.innerHTML='';
@@ -178,11 +178,16 @@ function startMode(file, matcher){
         for(var i=0;i<ms.length;i++){ if((ms[i].innerText||'').indexOf(matcher)>=0){ hit=ms[i]; break; } }
         if(hit) hit.click();
         clearInterval(iv);
+        reveal(file);
         return;
       }
     }catch(e){}
-    if(++tries>100) clearInterval(iv);
+    if(++tries>100){ clearInterval(iv); reveal(file); }
   }, 300);
+}
+function reveal(file){
+  pendingHide[file]=false;
+  if(curFile===file && frames[file]) frames[file].style.display='block';
 }
 function preloadOthers(except){
   ALLFILES.forEach(function(fn, i){
@@ -206,17 +211,18 @@ function activate(file, matcher){
   buildTabs();
   var host=$('frameHost');
   [].forEach.call(host.children, function(f){ f.style.display='none'; });
+  if(matcher) pendingHide[file]=true; else pendingHide[file]=false;
   var f=frames[file];
   if(!f){
     f=document.createElement('iframe');
     f.className='frame';
     f.src=file;
-    f.onload=function(){ if(curFile===file) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } preloadOthers(file); };
+    f.onload=function(){ if(curFile===file && !pendingHide[file]) f.style.display='block'; if(loading[file]){ loading[file].remove(); loading[file]=null; } preloadOthers(file); };
     host.appendChild(f);
     frames[file]=f;
     var tip=document.createElement('div'); tip.className='loading'; tip.textContent='正在加载…'; host.appendChild(tip); loading[file]=tip;
   } else {
-    f.style.display='block';
+    if(!matcher) f.style.display='block';
   }
   if(matcher) startMode(file, matcher);
   else {
