@@ -58,12 +58,32 @@ body{display:flex;flex-direction:column;overflow:hidden}
 #bkModal .btn{flex:1;border:none;border-radius:8px;padding:10px;font-size:14px;font-weight:600;background:#2563eb;color:#fff}
 #bkModal .btn.sec{background:#e6edf8;color:#2563eb}
 #bkModal .note{font-size:11px;color:#7b8798;margin-top:6px;line-height:1.5}
+
+.hhead{display:flex;align-items:center;justify-content:space-between}
+.hhead .hicon{font-size:22px;padding:2px 8px;cursor:pointer}
+.hhead .hr{display:flex;align-items:center}
+.gsize{display:flex;align-items:center;justify-content:space-between;margin-top:18px;padding:12px 4px;border-radius:12px;background:#fff;box-shadow:0 1px 8px rgba(20,40,80,.05);font-size:14px;color:#3c4657;cursor:pointer}
+.gsize b{font-weight:600}
+#sheetMask{position:fixed;left:0;right:0;top:0;bottom:0;background:rgba(0,0,0,.45);display:none;z-index:120}
+#sheetMask.on{display:block}
+.sheetbox{position:absolute;left:0;right:0;bottom:0;background:#fff;border-radius:18px 18px 0 0;padding:14px 18px calc(18px + env(safe-area-inset-bottom));max-height:70vh;overflow:auto}
+.shtop{display:flex;align-items:center;justify-content:space-between;padding:4px 0 10px;font-size:16px}
+.shtop b{font-weight:600}
+.shx,.shcancel{color:#8b96a8;font-size:15px}
+.shok{color:#1a4ff0;font-weight:600}
+.shrow{display:flex;align-items:center;gap:14px;padding:14px 2px;font-size:16px;border-top:1px solid #f0f3f8;cursor:pointer}
+.shrow i{font-style:normal;font-size:20px}
+.gsitem{padding:14px 0;text-align:center;font-size:16px;border-top:1px solid #f0f3f8;cursor:pointer}
+.gsitem.on{color:#1a4ff0;font-weight:700}
+.gsitem.on::after{content:' ✓'}
+.histlist{font-size:13.5px;color:#4a5a72}
+.histrow{display:flex;justify-content:space-between;padding:10px 2px;border-top:1px solid #f0f3f8}
 </style>
 </head>
 <body>
 
 <div id="home">
-  <div class="hhead"><span class="sp"></span><span>刷题训练</span><span class="sp"></span></div>
+  <div class="hhead"><span class="hicon" id="hBack">‹</span><span>刷题训练</span><span class="hr"><span class="hicon" id="gridBtn">▦</span><span class="hicon" id="gearBtn">⚙</span></span></div>
   <div class="subrow" id="subrow"></div>
   <div class="ringwrap">
     <div class="ring" id="ring"><div class="ringin"><b id="ringPct">0<small>%</small></b><span>完成率</span></div></div>
@@ -79,10 +99,7 @@ body{display:flex;flex-direction:column;overflow:hidden}
     <div class="tcard" data-act="mock"><i>📝</i><b>模拟考试</b></div>
     <div class="tcard" data-act="wrong"><i>❌</i><b>错题练习</b></div>
   </div>
-  <div class="gsize">
-    <span>每组题数</span>
-    <span class="gopt" data-n="20">20道</span><span class="gopt" data-n="30">30道</span><span class="gopt" data-n="40">40道</span>
-  </div>
+  <div class="gsize" id="gsRow"><b>设置每组题数</b><span id="gsNow">20道 ›</span></div>
   <div class="bkline"><span class="lnk" id="expBtn">📤 导出备份</span><span class="lnk" id="impBtn">📥 导入备份</span></div>
 </div>
 
@@ -93,6 +110,25 @@ body{display:flex;flex-direction:column;overflow:hidden}
     <div class="tabs" id="tabs"></div>
   </div>
   <div id="frameHost"></div>
+</div>
+
+<div id="sheetMask">
+  <div class="sheetbox" id="sheetMenu">
+    <div class="shtop"><b>练习</b><span class="shx" id="sheetClose">✕</span></div>
+    <div class="shrow" id="shHistory"><i>🕘</i><span>练习历史</span></div>
+    <div class="shrow" id="shWrong"><i>❌</i><span>我的错题</span></div>
+    <div class="shrow" id="shFav"><i>⭐</i><span>我的收藏</span></div>
+  </div>
+  <div class="sheetbox" id="sheetGs" style="display:none">
+    <div class="shtop"><span class="shcancel" id="gsCancel">取消</span><b>设置每组题数</b><span class="shok" id="gsOk">确定</span></div>
+    <div class="gsitem" data-n="20">20道</div>
+    <div class="gsitem" data-n="30">30道</div>
+    <div class="gsitem" data-n="40">40道</div>
+  </div>
+  <div class="sheetbox" id="sheetHistory" style="display:none">
+    <div class="shtop"><b>练习历史</b><span class="shx" id="histClose">✕</span></div>
+    <div class="histlist" id="histList"></div>
+  </div>
 </div>
 
 <div id="bkModal">
@@ -149,11 +185,48 @@ function refresh(){
 /* ---------- 分组题数 ---------- */
 function markGs(){
   var gs=localStorage.getItem('group_size')||'20';
-  document.querySelectorAll('.gopt').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-n')===gs); });
+  document.querySelectorAll('.gsitem').forEach(function(el){ el.classList.toggle('on', el.getAttribute('data-n')===gs); });
+  var n=$('gsNow'); if(n) n.textContent=gs+'道 ›';
 }
-document.querySelectorAll('.gopt').forEach(function(el){
-  el.onclick=function(){ try{ localStorage.setItem('group_size', el.getAttribute('data-n')); }catch(e){} markGs(); };
+/* ---- 底部弹层 ---- */
+function openSheet(which){
+  var mask=$('sheetMask'); mask.classList.add('on');
+  $('sheetMenu').style.display = which==='menu'?'block':'none';
+  $('sheetGs').style.display = which==='gs'?'block':'none';
+  $('sheetHistory').style.display = which==='history'?'block':'none';
+  if(which==='gs') markGs();
+  if(which==='history') renderHistory();
+}
+function closeSheet(){ $('sheetMask').classList.remove('on'); }
+$('sheetMask').onclick=function(e){ if(e.target===this) closeSheet(); };
+$('sheetClose').onclick=closeSheet;
+$('histClose').onclick=closeSheet;
+$('gsCancel').onclick=closeSheet;
+$('gearBtn').onclick=function(){ openSheet('menu'); };
+$('gsRow').onclick=function(){ openSheet('gs'); };
+$('gridBtn').onclick=function(){ alert('科目：在首页顶部选（财务/成本/英语/近代史）'); };
+$('hBack').onclick=function(){ if(history.length>1) history.back(); };
+$('shWrong').onclick=function(){ closeSheet(); activate(curSub,'错题重练'); };
+$('shFav').onclick=function(){ alert('还没有收藏的题目（以后可以加）'); };
+$('shHistory').onclick=function(){ openSheet('history'); };
+$('gsOk').onclick=function(){
+  var sel=document.querySelector('.gsitem.on');
+  if(sel){ try{ localStorage.setItem('group_size', sel.getAttribute('data-n')); }catch(e){} }
+  markGs(); closeSheet();
+};
+document.querySelectorAll('.gsitem').forEach(function(el){
+  el.onclick=function(){ document.querySelectorAll('.gsitem').forEach(function(x){x.classList.remove('on')}); el.classList.add('on'); };
 });
+function renderHistory(){
+  var box=$('histList'); var h=[];
+  try{ h=JSON.parse(localStorage.getItem('study_history')||'[]'); }catch(e){}
+  if(!h.length){ box.innerHTML='<div class="histrow"><span>还没有练习记录</span></div>'; return; }
+  box.innerHTML=h.slice(-30).reverse().map(function(x){
+    var d=new Date(x.t);
+    var mm=('0'+(d.getMonth()+1)).slice(-2)+'-'+('0'+d.getDate()).slice(-2)+' '+('0'+d.getHours()).slice(-2)+':'+('0'+d.getMinutes()).slice(-2);
+    return '<div class="histrow"><span>'+subOf(x.f).name+'</span><span>'+mm+'</span></div>';
+  }).join('');
+}
 
 /* ---------- 答题视图 / iframe ---------- */
 var ALLFILES=SUBS.map(function(s){return s.f;});
@@ -204,6 +277,7 @@ function preloadOthers(except){
 }
 function activate(file, matcher){
   curFile=file;
+  try{ var hh=JSON.parse(localStorage.getItem('study_history')||'[]'); hh.push({f:file,t:Date.now()}); if(hh.length>60) hh=hh.slice(-60); localStorage.setItem('study_history', JSON.stringify(hh)); }catch(e){}
   try{ localStorage.setItem('study_sub', file); }catch(e){}
   $('home').style.display='none';
   $('quizview').style.display='flex';
