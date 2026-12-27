@@ -354,23 +354,52 @@ $("clearSubjectStat").onclick = ()=>{
 
 // ---- 按需加载各科数据（首屏只加载当前科目，切科时才加载） ----
 let loadingScript = {};
+let preloadedAll = false;
+
+function showRetry(idx){
+  if(idx !== currentSubjectIndex) return;
+  const wrap = document.getElementById('contentWrap');
+  wrap.innerHTML = '<div class="empty-tip">加载失败 😥<br><br><button id="retryBtn" style="padding:10px 20px">点我重试</button></div>';
+  const b = document.getElementById('retryBtn');
+  if(b) b.onclick = ()=>{
+    document.getElementById('contentWrap').innerHTML = '<div class="empty-tip">加载中…</div>';
+    ensureSubject(idx, ()=>{ refreshPool(); renderPage(); });
+  };
+}
+
 function ensureSubject(idx, cb){
   const s = subjectList[idx];
   if(s.questions){ cb(); return; }
   const key = s.file;
   if(loadingScript[key]){ loadingScript[key].push(cb); return; }
   loadingScript[key] = [cb];
-  const sc = document.createElement('script');
-  sc.src = s.file + '?v=' + (window.QUIZ_VER || '1');
-  sc.onload = function(){
-    s.questions = (window.QUIZ_SUBJECTS_DATA && window.QUIZ_SUBJECTS_DATA[s.name]) || [];
-    (loadingScript[key]||[]).forEach(f=>f());
-    loadingScript[key] = null;
-  };
-  sc.onerror = function(){
-    document.getElementById('contentWrap').innerHTML = '<div class="empty-tip">加载失败，请刷新重试</div>';
-  };
-  document.head.appendChild(sc);
+  let tries = 0;
+  (function attempt(){
+    const sc = document.createElement('script');
+    sc.src = s.file + '?v=' + (window.QUIZ_VER || '1') + (tries ? '&r=' + tries : '');
+    sc.onload = function(){
+      s.questions = (window.QUIZ_SUBJECTS_DATA && window.QUIZ_SUBJECTS_DATA[s.name]) || [];
+      const cbs = loadingScript[key] || [];
+      loadingScript[key] = null;
+      cbs.forEach(f=>f());
+      // 当前科加载好后，后台把其他科目也预加载（下次切换直接有数据）
+      if(!preloadedAll){
+        preloadedAll = true;
+        subjectList.forEach((sub, i)=>{
+          if(!sub.questions) setTimeout(()=>ensureSubject(i, ()=>{}), 1000 * (i + 1));
+        });
+      }
+    };
+    sc.onerror = function(){
+      tries++;
+      if(tries <= 2){ setTimeout(attempt, 700); }
+      else {
+        loadingScript[key] = null;
+        if(idx === currentSubjectIndex) showRetry(idx);
+      }
+    };
+    document.head.appendChild(sc);
+  })();
 }
 
 // 初始化
