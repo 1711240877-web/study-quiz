@@ -58,16 +58,16 @@ select{border:1px solid #ddd}
     </select>
   </div>
 
-  <div class="stat">
-    <span id="posText">0/0</span>｜答对：<span id="rightText">0</span>
+  <div class="stat" style="display:flex;justify-content:space-between;align-items:center">
+    <span><span id="posText">0/0</span>｜答对：<span id="rightText">0</span></span>
+    <button id="exitRound">退出本轮</button>
   </div>
 
   <div id="contentWrap"></div>
 </div>
 
-<script>window.QUIZ_VER="1";</script>
 <script>
-// ========== 题库目录（四科） ==========
+// ========== 题库数据（四科） ==========
 const subjectList = [{"name": "财务管理", "file": "data_caiwu.js", "n": 311}, {"name": "成本会计", "file": "data_chengben.js", "n": 265}, {"name": "中国近现代史", "file": "data_hist.js", "n": 210}, {"name": "大学英语 I", "file": "data_english.js", "n": 110}];
 
 const $ = id => document.getElementById(id);
@@ -79,6 +79,7 @@ let pool = [];
 let curIdx = 0;
 let selected = [];
 let submitted = false;
+let roundRight = 0;
 
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 
@@ -129,6 +130,7 @@ function refreshPool(){
   }
   pool = base;
   curIdx = 0;
+  roundRight = 0;
 }
 
 // 渲染单题页面
@@ -191,10 +193,7 @@ function renderPage(){
   };
   document.getElementById("nextBtn").onclick = ()=>{
     if(curIdx < pool.length - 1){ curIdx++; renderPage(); }
-    else if(groupSize > 0){
-      refreshPool();
-      if(pool.length){ renderPage(); }
-    }
+    else { showRoundDone(); }
   };
   if(isSubj){
     document.getElementById("submitBtn").onclick = ()=>{
@@ -238,6 +237,7 @@ function submitAnswer(){
 
   if(isRight){
     st.right++;
+    roundRight++;
     st.wrongSet = st.wrongSet.filter(x=>x !== qIndex);
   }else{
     if(!st.wrongSet.includes(qIndex)) st.wrongSet.push(qIndex);
@@ -254,6 +254,26 @@ function submitAnswer(){
   });
   $("rightText").textContent = st.right;
 }
+
+function showRoundDone(){
+  const sub = subjectList[currentSubjectIndex];
+  const st = loadState(sub.name);
+  $("contentWrap").innerHTML = `<div class="empty-tip">
+      <div style="font-size:18px;font-weight:600;color:#222;margin-bottom:8px">本轮完成 🎉</div>
+      <div>本次共 ${pool.length} 题，答对 ${roundRight} 题</div>
+      <div class="ctrl" style="justify-content:center;margin-top:16px">
+        <button class="btn-normal" id="againBtn">再来一组</button>
+        <button class="btn-submit" id="exitBtn2">退出</button>
+      </div>
+    </div>`;
+  $("rightText").textContent = st.right;
+  document.getElementById("againBtn").onclick = ()=>{ refreshPool(); renderPage(); };
+  document.getElementById("exitBtn2").onclick = ()=>{
+    $("contentWrap").innerHTML = '<div class="empty-tip">已退出本轮。<br>可以在上面切换科目或标签重新开始。</div>';
+    $("posText").textContent = "0/0";
+  };
+}
+$("exitRound").onclick = ()=>{ showRoundDone(); };
 
 // 每轮题数
 $("groupSel").value = String(groupSize);
