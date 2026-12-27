@@ -50,6 +50,12 @@ select{border:1px solid #ddd}
   <div class="tab-bar">
     <div class="tab active" data-mode="all">全部题目</div>
     <div class="tab" data-mode="wrong">错题本</div>
+    <select id="groupSel" style="margin-left:auto">
+      <option value="20">每轮 20 题</option>
+      <option value="30">每轮 30 题</option>
+      <option value="40">每轮 40 题</option>
+      <option value="0">全部题</option>
+    </select>
   </div>
 
   <div class="stat">
@@ -67,6 +73,8 @@ const subjectList = [{"name": "财务管理", "file": "data_caiwu.js", "n": 311}
 const $ = id => document.getElementById(id);
 let currentSubjectIndex = 0;
 let mode = "all"; // all / wrong
+let groupSize = Number(localStorage.getItem("quiz_group_size") || "20");
+if(isNaN(groupSize) || groupSize < 0) groupSize = 20;
 let pool = [];
 let curIdx = 0;
 let selected = [];
@@ -100,15 +108,26 @@ function renderSubjectSel(){
   sel.value = currentSubjectIndex;
 }
 
-// 切换题目池：全部 / 错题
+function shuffle(a){
+  a = a.slice();
+  for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); const t=a[i]; a[i]=a[j]; a[j]=t; }
+  return a;
+}
+
+// 切换题目池：全部 / 错题（按每轮题数随机抽）
 function refreshPool(){
   const sub = subjectList[currentSubjectIndex];
   const st = loadState(sub.name);
+  let base;
   if(mode === "wrong"){
-    pool = sub.questions.map((_,i)=>i).filter(i=> st.wrongSet.includes(i));
+    base = sub.questions.map((_,i)=>i).filter(i=> st.wrongSet.includes(i));
   }else{
-    pool = sub.questions.map((_,i)=>i);
+    base = sub.questions.map((_,i)=>i);
   }
+  if(groupSize > 0 && base.length > groupSize){
+    base = shuffle(base).slice(0, groupSize);
+  }
+  pool = base;
   curIdx = 0;
 }
 
@@ -172,6 +191,10 @@ function renderPage(){
   };
   document.getElementById("nextBtn").onclick = ()=>{
     if(curIdx < pool.length - 1){ curIdx++; renderPage(); }
+    else if(groupSize > 0){
+      refreshPool();
+      if(pool.length){ renderPage(); }
+    }
   };
   if(isSubj){
     document.getElementById("submitBtn").onclick = ()=>{
@@ -231,6 +254,15 @@ function submitAnswer(){
   });
   $("rightText").textContent = st.right;
 }
+
+// 每轮题数
+$("groupSel").value = String(groupSize);
+$("groupSel").onchange = ()=>{
+  groupSize = Number($("groupSel").value) || 0;
+  localStorage.setItem("quiz_group_size", String(groupSize));
+  refreshPool();
+  renderPage();
+};
 
 // 标签切换：全部 / 错题
 document.querySelectorAll(".tab").forEach(tab=>{
