@@ -89,8 +89,10 @@ function getKey(subName){
 }
 function loadState(subName){
   const raw = localStorage.getItem(getKey(subName));
-  if(raw) return JSON.parse(raw);
-  return { right: 0, wrongSet: [] };
+  let st = raw ? JSON.parse(raw) : null;
+  if(!st) st = { right: 0, wrongSet: [] };
+  if(!st.seen) st.seen = {};
+  return st;
 }
 function saveState(subName, state){
   localStorage.setItem(getKey(subName), JSON.stringify(state));
@@ -115,18 +117,26 @@ function shuffle(a){
   return a;
 }
 
-// 切换题目池：全部 / 错题（按每轮题数随机抽）
+// 切换题目池：全部 / 错题
+// 全部题目：出题优先级 = 没刷过的 → 错题 → 已刷对（同类里随机）
 function refreshPool(){
   const sub = subjectList[currentSubjectIndex];
   const st = loadState(sub.name);
   let base;
   if(mode === "wrong"){
     base = sub.questions.map((_,i)=>i).filter(i=> st.wrongSet.includes(i));
+    base = shuffle(base);
   }else{
-    base = sub.questions.map((_,i)=>i);
+    const fresh = [], wrong = [], done = [];
+    sub.questions.forEach((_,i)=>{
+      if(!st.seen[i]) fresh.push(i);
+      else if(st.wrongSet.includes(i)) wrong.push(i);
+      else done.push(i);
+    });
+    base = shuffle(fresh).concat(shuffle(wrong), shuffle(done));
   }
   if(groupSize > 0 && base.length > groupSize){
-    base = shuffle(base).slice(0, groupSize);
+    base = base.slice(0, groupSize);
   }
   pool = base;
   curIdx = 0;
@@ -235,6 +245,7 @@ function submitAnswer(){
   const user = selected.slice().sort().join("");
   const isRight = std === user;
 
+  st.seen[qIndex] = 1;
   if(isRight){
     st.right++;
     roundRight++;
