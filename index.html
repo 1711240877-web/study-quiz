@@ -80,6 +80,7 @@ let curIdx = 0;
 let selected = [];
 let submitted = false;
 let roundRight = 0;
+let dispOpts = [], dispAns = "";
 
 function esc(s){return String(s==null?'':s).replace(/[&<>]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;'}[c]})}
 
@@ -92,6 +93,7 @@ function loadState(subName){
   let st = raw ? JSON.parse(raw) : null;
   if(!st) st = { right: 0, wrongSet: [] };
   if(!st.seen) st.seen = {};
+  if(!st.streak) st.streak = {};
   return st;
 }
 function saveState(subName, state){
@@ -143,6 +145,25 @@ function refreshPool(){
   roundRight = 0;
 }
 
+// 选项乱序：把选项打乱并重新标 A/B/C/D，同时换算出新的正确答案
+function makeDisplay(item){
+  const opts = item.options || [];
+  if(!opts.length) return {options:[], answer:""};
+  if(item.type === "判断") return {options: opts.slice(), answer: item.answer};
+  const letters = "ABCDEFGHIJ";
+  const texts = opts.map(o=>{
+    const m = String(o).match(/^\s*([A-Z])\s*[\.、．]\s*(.*)$/);
+    if(m) return m[2].replace(/^[\.、．\s]+/,"");
+    return String(o);
+  });
+  const origAns = String(item.answer||"").split("");
+  let arr = opts.map((_,i)=>({t: texts[i], ok: origAns.includes(letters[i])}));
+  arr = shuffle(arr);
+  const curOpts = arr.map((x,i)=> letters[i] + ". " + x.t);
+  const curAns = arr.map((x,i)=> x.ok ? letters[i] : "").join("");
+  return {options: curOpts, answer: curAns};
+}
+
 // 渲染单题页面
 function renderPage(){
   if(pool.length === 0){
@@ -155,6 +176,8 @@ function renderPage(){
   const qIndex = pool[curIdx];
   const item = sub.questions[qIndex];
   const isSubj = !item.options || item.options.length === 0;
+  const disp = isSubj ? {options:[], answer:""} : makeDisplay(item);
+  dispOpts = disp.options; dispAns = disp.answer;
 
   submitted = false;
   selected = [];
@@ -179,7 +202,7 @@ function renderPage(){
   `;
 
   const optWrap = document.getElementById("optWrap");
-  (item.options || []).forEach(opt=>{
+  dispOpts.forEach(opt=>{
     const div = document.createElement("div");
     div.className = "option";
     div.textContent = opt;
@@ -226,7 +249,7 @@ function renderOptHighlight(){
 
 function showAnsBox(item, isSubj){
   const box = document.getElementById("ansBox");
-  document.getElementById("trueAns").textContent = item.answer || "";
+  document.getElementById("trueAns").textContent = isSubj ? (item.answer || "") : dispAns;
   let exp = esc(item.explain || "");
   if(item.mnem) exp += `<div class="mnem">🔑 记住：${esc(item.mnem)}</div>`;
   document.getElementById("explainText").innerHTML = exp;
@@ -241,7 +264,7 @@ function submitAnswer(){
   const qIndex = pool[curIdx];
   const item = sub.questions[qIndex];
 
-  const std = item.answer.split("").sort().join("");
+  const std = dispAns.split("").sort().join("");
   const user = selected.slice().sort().join("");
   const isRight = std === user;
 
@@ -249,8 +272,15 @@ function submitAnswer(){
   if(isRight){
     st.right++;
     roundRight++;
-    st.wrongSet = st.wrongSet.filter(x=>x !== qIndex);
+    if(st.wrongSet.includes(qIndex)){
+      st.streak[qIndex] = (st.streak[qIndex] || 0) + 1;
+      if(st.streak[qIndex] >= 2){
+        st.wrongSet = st.wrongSet.filter(x=>x !== qIndex);
+        st.streak[qIndex] = 0;
+      }
+    }
   }else{
+    st.streak[qIndex] = 0;
     if(!st.wrongSet.includes(qIndex)) st.wrongSet.push(qIndex);
   }
   saveState(sub.name, st);
@@ -260,7 +290,7 @@ function submitAnswer(){
   const opts = document.querySelectorAll(".option");
   opts.forEach(el=>{
     const v = el.dataset.val;
-    if(item.answer.indexOf(v) >= 0) el.classList.add("correct");
+    if(dispAns.indexOf(v) >= 0) el.classList.add("correct");
     else if(selected.includes(v)) el.classList.add("wrong");
   });
   $("rightText").textContent = st.right;
