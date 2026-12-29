@@ -35,6 +35,10 @@ select{border:1px solid #ddd}
 .mnem{margin-top:8px;background:#fff8e6;border-radius:8px;padding:8px 10px;font-weight:600;color:#7a5b00}
 .empty-tip{padding:30px;text-align:center;color:#777}
 .qimg{max-width:100%;border-radius:8px;margin:6px 0;display:block}
+.verdict{font-weight:700;font-size:16px;margin-bottom:6px}
+.verdict.ok{color:#188038}
+.verdict.no{color:#d93025}
+.yourans{font-size:14px;color:#555;margin-bottom:4px}
 </style>
 </head>
 <body>
@@ -271,12 +275,22 @@ function renderOptHighlight(){
   });
 }
 
-function showAnsBox(item, isSubj){
+function showAnsBox(item, isSubj, isRight, mine){
   const box = document.getElementById("ansBox");
   document.getElementById("trueAns").textContent = isSubj ? (item.answer || "") : dispAns;
   let exp = esc(item.explain || "");
   if(item.mnem) exp += `<div class="mnem">🔑 记住：${esc(item.mnem)}</div>`;
   document.getElementById("explainText").innerHTML = exp;
+  if(!isSubj){
+    const v = document.createElement("div");
+    v.className = "verdict " + (isRight ? "ok" : "no");
+    v.textContent = isRight ? "✅ 回答正确" : "❌ 回答错误";
+    box.insertBefore(v, box.firstChild);
+    const y = document.createElement("div");
+    y.className = "yourans";
+    y.textContent = "你的答案：" + (mine || "（没选）");
+    box.insertBefore(y, v.nextSibling);
+  }
   box.classList.add("show");
 }
 
@@ -309,7 +323,7 @@ function submitAnswer(){
   }
   saveState(sub.name, st);
 
-  showAnsBox(item, false);
+  showAnsBox(item, false, isRight, user);
 
   const opts = document.querySelectorAll(".option");
   opts.forEach(el=>{
