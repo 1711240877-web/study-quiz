@@ -63,6 +63,8 @@ select{border:1px solid #ddd}
     <button id="exitRound">退出本轮</button>
   </div>
 
+  <div style="margin:10px 0 6px"><select id="chapterSel" style="width:100%"></select></div>
+
   <div id="contentWrap"></div>
 </div>
 
@@ -73,6 +75,8 @@ const subjectList = [{"name": "财务管理", "file": "data_caiwu.js", "n": 311}
 const $ = id => document.getElementById(id);
 let currentSubjectIndex = 0;
 let mode = "all"; // all / wrong
+let chapterIndex = -1;
+let chapterList = [];
 let groupSize = Number(localStorage.getItem("quiz_group_size") || "20");
 if(isNaN(groupSize) || groupSize < 0) groupSize = 20;
 let pool = [];
@@ -121,6 +125,22 @@ function shuffle(a){
 
 // 切换题目池：全部 / 错题
 // 全部题目：出题优先级 = 没刷过的 → 错题 → 已刷对（同类里随机）
+function renderChapterSel(){
+  const sub = subjectList[currentSubjectIndex];
+  const sel = $("chapterSel");
+  const chs = [];
+  (sub.questions||[]).forEach(q=>{ if(chs.indexOf(q.ch) < 0) chs.push(q.ch); });
+  chapterList = chs;
+  let h = '<option value="-1">📚 全部章节</option>';
+  chs.forEach((c,i)=>{
+    const n = (sub.questions||[]).filter(q=>q.ch === c).length;
+    h += `<option value="${i}">${esc(c)}（${n}题）</option>`;
+  });
+  sel.innerHTML = h;
+  sel.value = "-1";
+  chapterIndex = -1;
+}
+
 function refreshPool(){
   const sub = subjectList[currentSubjectIndex];
   const st = loadState(sub.name);
@@ -136,6 +156,10 @@ function refreshPool(){
       else done.push(i);
     });
     base = shuffle(fresh).concat(shuffle(wrong), shuffle(done));
+  }
+  if(chapterIndex >= 0 && chapterList[chapterIndex] !== undefined){
+    const cn = chapterList[chapterIndex];
+    base = base.filter(i=> sub.questions[i].ch === cn);
   }
   if(groupSize > 0 && base.length > groupSize){
     base = base.slice(0, groupSize);
@@ -316,6 +340,12 @@ function showRoundDone(){
 }
 $("exitRound").onclick = ()=>{ showRoundDone(); };
 
+$("chapterSel").onchange = ()=>{
+  chapterIndex = Number($("chapterSel").value);
+  refreshPool();
+  renderPage();
+};
+
 // 每轮题数
 $("groupSel").value = String(groupSize);
 $("groupSel").onchange = ()=>{
@@ -340,7 +370,7 @@ document.querySelectorAll(".tab").forEach(tab=>{
 $("subjectSel").onchange = ()=>{
   currentSubjectIndex = Number($("subjectSel").value);
   document.getElementById('contentWrap').innerHTML = '<div class="empty-tip">加载中…</div>';
-  ensureSubject(currentSubjectIndex, ()=>{ refreshPool(); renderPage(); });
+  ensureSubject(currentSubjectIndex, ()=>{ renderChapterSel(); refreshPool(); renderPage(); });
 };
 
 // 清空本科目统计（答对数量+错题）
@@ -405,7 +435,7 @@ function ensureSubject(idx, cb){
 // 初始化
 renderSubjectSel();
 document.getElementById('contentWrap').innerHTML = '<div class="empty-tip">加载中…</div>';
-ensureSubject(0, ()=>{ refreshPool(); renderPage(); });
+ensureSubject(0, ()=>{ renderChapterSel(); refreshPool(); renderPage(); });
 </script>
 </body>
 </html>
