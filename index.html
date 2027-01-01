@@ -145,13 +145,28 @@ function renderChapterSel(){
   chapterIndex = -1;
 }
 
+// 题型顺序：单选 → 多选 → 判断 → 其他（填空/简答/计算/案例）
+function typeRank(q){
+  const t = q.type || "";
+  if(t.indexOf("单选") >= 0) return 1;
+  if(t.indexOf("多选") >= 0) return 2;
+  if(t.indexOf("判断") >= 0) return 3;
+  return 4;
+}
+// 按题型顺序排，同题型内随机
+function orderByType(list, sub){
+  const buckets = {1:[],2:[],3:[],4:[]};
+  list.forEach(i=> buckets[typeRank(sub.questions[i])].push(i));
+  return shuffle(buckets[1]).concat(shuffle(buckets[2]), shuffle(buckets[3]), shuffle(buckets[4]));
+}
+
 function refreshPool(){
   const sub = subjectList[currentSubjectIndex];
   const st = loadState(sub.name);
   let base;
   if(mode === "wrong"){
     base = sub.questions.map((_,i)=>i).filter(i=> st.wrongSet.includes(i));
-    base = shuffle(base);
+    base = orderByType(base, sub);
   }else{
     const fresh = [], wrong = [], done = [];
     sub.questions.forEach((_,i)=>{
@@ -159,7 +174,7 @@ function refreshPool(){
       else if(st.wrongSet.includes(i)) wrong.push(i);
       else done.push(i);
     });
-    base = shuffle(fresh).concat(shuffle(wrong), shuffle(done));
+    base = orderByType(fresh, sub).concat(orderByType(wrong, sub), orderByType(done, sub));
   }
   if(chapterIndex >= 0 && chapterList[chapterIndex] !== undefined){
     const cn = chapterList[chapterIndex];
